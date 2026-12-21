@@ -8,6 +8,6 @@
    or "secret" key here (the site will refuse to start if you do).
 ---------------------------------------------------------------- */
 window.STT_CONFIG = {
-  SUPABASE_URL: 'https://YOUR-PROJECT-REF.supabase.co',
-  SUPABASE_ANON_KEY: 'YOUR-ANON-PUBLIC-KEY'
+  SUPABASE_URL: 'https://bfbxydhdrzsyhdajsmnt.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_BdTVyEL0P531HCLtMaPuIQ_AQvC3s7h'
 };
