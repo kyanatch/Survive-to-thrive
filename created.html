@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><title>Your adventure is ready | Survive to Thrive</title></head><body>
+<nav id="nav"></nav><main class="wrap" style="max-width:680px;text-align:center;padding:30px 18px 60px"><div class="card fade">
+<p class="kicker" id="k"></p><h1 style="font-size:clamp(2.2rem,7vw,3.8rem)">Your Birthday Adventure Is Ready!</h1>
+<p style="color:var(--dim)">The game has been created with all six letters. Send this private link to your friend. They don't need an account.</p>
+<div class="linkbox"><input id="lk" readonly aria-label="Game link"><button class="btn gold" id="cp" type="button">COPY LINK</button></div>
+<p style="margin-top:18px"><a class="btn ghost" id="pv" target="_blank" rel="noopener">Preview the game</a> <a class="btn ghost" href="dashboard.html">Back to dashboard</a></p>
+<p style="color:var(--dim);font-size:.85rem">Tip: after previewing, use "Reset progress" on your dashboard so your friend starts fresh.</p></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="common.js"></script><script>
+(async()=>{const me=await requireLogin('dash');if(!me)return;const q=new URLSearchParams(location.search),id=q.get('id');
+ try{await API.getGame(id)}catch(e){location.href='dashboard.html';return}
+ const u=playUrl(id);$('lk').value=u;$('pv').href='play.html?g='+encodeURIComponent(id);$('cp').onclick=e=>copyText(u,e.target);$('lk').onfocus=e=>e.target.select();if(q.get('edited'))$('k').textContent='Changes saved'})();
+</script></body></html>

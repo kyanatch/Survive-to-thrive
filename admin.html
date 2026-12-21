@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><meta name="robots" content="noindex"><title>Admin | Survive to Thrive</title></head><body>
+<nav id="nav"></nav><main class="wrap" style="padding-bottom:60px"><h1>Administrator Panel</h1><p id="note" style="color:var(--dim)"></p>
+<div class="grid g3" id="stats"></div>
+<h2 style="margin-top:30px">Levels completed</h2><div class="card" id="lv"></div>
+<h2 style="margin-top:30px">Users</h2><div class="card tw"><table id="tu"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Games</th><th>Joined</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
+<h2 style="margin-top:30px">Games</h2><div class="card tw"><table id="tg"><thead><tr><th>For</th><th>From</th><th>Owner</th><th>Created</th><th>Levels</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="common.js"></script><script>
+const cell=(tr,t)=>{const td=document.createElement('td');if(t instanceof Node)td.appendChild(t);else td.textContent=t;tr.appendChild(td);return td};
+const pill=(t,bad)=>{const s=document.createElement('span');s.className='pill'+(bad?' bad':'');s.textContent=t;return s};
+const btn=(t,fn,cls)=>{const b=document.createElement('button');b.className='btn sm '+(cls||'ghost');b.textContent=t;b.onclick=fn;return b};
+(async()=>{const me=await requireLogin('admin');if(!me)return;if(me.role!=='admin'){document.querySelector('main').innerHTML='<h1>Administrators only</h1><p>You do not have access to this page.</p>';return}load()})();
+async function load(){try{const s=await API.adminStats(),u=await API.adminUsers(),g=await API.adminGames();
+ 
+ $('stats').replaceChildren(...[['Registered users',s.users],['Games created',s.games],['Active games',s.activeGames],['Disabled games',s.disabledGames],['Finished all six levels',s.finished],['In progress',s.started],['Not started',s.notStarted]].map(([l,v])=>{const d=document.createElement('div');d.className='card';d.innerHTML='<div class="stat"></div><div style="color:var(--dim)"></div>';d.firstChild.textContent=v;d.lastChild.textContent=l;return d}));
+ $('lv').textContent=s.perLevel.map((n,i)=>'Level '+(i+1)+': '+n).join('   ·   ');
+ const tb=$('tu').tBodies[0];tb.replaceChildren();u.users.forEach(x=>{const tr=tb.insertRow();cell(tr,x.name);cell(tr,x.email);cell(tr,x.role);cell(tr,x.games);cell(tr,new Date(x.created_at).toLocaleDateString());cell(tr,pill(x.disabled?'Disabled':'Active',x.disabled));
+  cell(tr,x.role==='admin'?'':btn(x.disabled?'Enable':'Disable',async()=>{try{await API.adminSetUserDisabled(x.id,!x.disabled);load()}catch(e){toast(e.message)}}))});
+ const tg=$('tg').tBodies[0];tg.replaceChildren();g.games.forEach(x=>{const tr=tg.insertRow();cell(tr,x.receiver_name);cell(tr,x.sender_name);cell(tr,x.owner);cell(tr,new Date(x.created_at).toLocaleDateString());cell(tr,x.done?'All 6':x.levelsDone+'/6');cell(tr,pill(x.status,x.status!=='active'));
+  cell(tr,btn(x.status==='active'?'Disable':'Enable',async()=>{try{await API.adminSetGameStatus(x.ref,x.status==='active');load()}catch(e){toast(e.message)}}))})}catch(e){toast(e.message)}}
+</script></body></html>

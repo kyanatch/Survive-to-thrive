@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><title>Login | Survive to Thrive</title>
+</head><body>
+<nav id="nav"></nav><main class="wrap"><div class="card authbox fade">
+<div id="p-main"><h2>Welcome</h2><div class="tabs"><button id="t-login" class="on" type="button">Log in</button><button id="t-reg" type="button">Register</button></div>
+<form id="f-login" novalidate><label for="le">Email</label><input id="le" type="email" autocomplete="email" required><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required>
+<p class="err" id="e-login" role="alert"></p><button class="btn gold" style="width:100%" id="b-login">Log in</button><p style="text-align:center;margin-top:12px"><a href="#" id="to-forgot">Forgot your password?</a></p></form>
+<form id="f-reg" novalidate hidden><label for="rn">Your name</label><input id="rn" autocomplete="name" maxlength="60" required><label for="re">Email</label><input id="re" type="email" autocomplete="email" required><label for="rp">Password (at least 8 characters)</label><input id="rp" type="password" autocomplete="new-password" minlength="8" required>
+<p class="err" id="e-reg" role="alert"></p><button class="btn gold" style="width:100%" id="b-reg">Create my account</button></form></div>
+<div id="p-forgot" hidden><h2>Reset password</h2><form id="f-forgot" novalidate><label for="fe">Your email</label><input id="fe" type="email" required><p class="err" id="e-forgot" role="alert"></p><button class="btn gold" style="width:100%" id="b-forgot">Send reset link</button><p style="text-align:center;margin-top:12px"><a href="#" id="back1">Back to login</a></p></form></div>
+<div id="p-reset" hidden><h2>Choose a new password</h2><form id="f-reset" novalidate><label for="np">New password (at least 8 characters)</label><input id="np" type="password" autocomplete="new-password" minlength="8" required><p class="err" id="e-reset" role="alert"></p><button class="btn gold" style="width:100%" id="b-reset">Save new password</button></form></div>
+</div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="common.js"></script><script>
+const qs=new URLSearchParams(location.search),next=safeNext(qs.get('next')),nx=next;
+/* Password-reset emails open this page with "type=recovery" in the address; show the "choose a new password" box instead of logging straight in. */
+const recovering=STT_RECOVERY;
+buildNav('auth').then(u=>{if(u&&!recovering&&!STT_LINK_ERROR)location.href=next||'dashboard.html'});
+const showP=id=>['p-main','p-forgot','p-reset'].forEach(p=>{$(p).hidden=p!==id});
+function tab(l){$('t-login').classList.toggle('on',l);$('t-reg').classList.toggle('on',!l);$('f-login').hidden=!l;$('f-reg').hidden=l}
+$('t-login').onclick=()=>tab(true);$('t-reg').onclick=()=>tab(false);if(location.hash==='#register')tab(false);
+$('to-forgot').onclick=e=>{e.preventDefault();showP('p-forgot')};$('back1').onclick=e=>{e.preventDefault();showP('p-main')};
+if(recovering)showP('p-reset');
+if(STT_LINK_ERROR&&!recovering){$('e-login').textContent='That email link is invalid or has expired. Please request a new one.'}
+if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')showP('p-reset')});
+addEventListener('hashchange',()=>{if(/[#&]type=recovery/.test(location.hash))showP('p-reset')});
+function go(form,btn,err,fn){form.onsubmit=async e=>{e.preventDefault();err.textContent='';err.className='err';btn.disabled=true;const t=btn.textContent;btn.innerHTML='<span class="spin"></span>';try{await fn()}catch(x){err.textContent=x.message}btn.disabled=false;btn.textContent=t}}
+go($('f-login'),$('b-login'),$('e-login'),async()=>{const r=await API.login($('le').value,$('lp').value);location.href=nx?next:(r.role==='admin'?'admin.html':'dashboard.html')});
+go($('f-reg'),$('b-reg'),$('e-reg'),async()=>{const r=await API.register($('rn').value,$('re').value,$('rp').value);
+ if(r.needsConfirm){$('e-reg').className='ok';$('e-reg').textContent='Account created! We sent you an email. Click the link in it to confirm, then come back and log in.';return}
+ location.href=next||'dashboard.html'});
+go($('f-forgot'),$('b-forgot'),$('e-forgot'),async()=>{const r=await API.forgot($('fe').value);$('e-forgot').className='ok';$('e-forgot').textContent=r.message});
+go($('f-reset'),$('b-reset'),$('e-reset'),async()=>{await API.reset($('np').value);toast('Password updated. Please log in.');setTimeout(()=>{location.href='auth.html'},1200)});
+</script></body></html>

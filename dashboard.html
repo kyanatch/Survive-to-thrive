@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><title>My Games | Survive to Thrive</title></head><body>
+<nav id="nav"></nav><main class="wrap" style="padding-bottom:50px">
+<section class="card fade" style="margin:10px 0 26px"><p class="kicker" id="hi"></p><h1 style="font-size:clamp(2.2rem,6vw,3.6rem)">Ready to Create a Birthday Adventure?</h1>
+<p style="color:var(--dim);max-width:640px">You're about to turn a birthday wish into a six-level zombie adventure. Choose the names, write six personal letters, and get one private link to send.</p>
+<a class="btn gold" href="create.html">Let's Get Started</a></section>
+<h2>Your games</h2><div id="list" class="grid g2"><p><span class="spin"></span> Loading...</p></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="common.js"></script><script>
+let me=null;
+(async()=>{me=await requireLogin('dash');if(!me)return;$('hi').textContent='Welcome, '+me.name;load()})();
+async function load(){const box=$('list');let d;try{d=await API.listGames()}catch(e){box.textContent=e.message;return}
+ box.replaceChildren();if(!d.games.length){const p=document.createElement('p');p.style.color='var(--dim)';p.textContent="You haven't created a game yet. Press \"Let's Get Started\" above.";box.appendChild(p);return}
+ d.games.forEach(g=>{const c=document.createElement('div');c.className='card';
+  const h=document.createElement('h3');h.textContent='For '+g.receiverName;c.appendChild(h);
+  const m=document.createElement('p');m.style.color='var(--dim)';m.textContent='Created '+new Date(g.createdAt).toLocaleDateString()+' · '+(g.done?'Finished all six levels':g.levelsDone+' of 6 levels completed');c.appendChild(m);
+  if(g.status!=='active'){const s=document.createElement('span');s.className='pill bad';s.textContent='Disabled by an administrator';c.appendChild(s)}
+  const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';
+  const b=(t,cls,fn)=>{const x=document.createElement(fn.href?'a':'button');x.className='btn sm '+cls;x.textContent=t;if(fn.href){x.href=fn.href;x.target='_blank';x.rel='noopener'}else x.onclick=fn;row.appendChild(x)};
+  b('Copy link','gold',e=>copyText(playUrl(g.id),e.target));b('Preview','ghost',{href:'play.html?g='+encodeURIComponent(g.id)});b('Edit','ghost',{href:'create.html?edit='+encodeURIComponent(g.id)});
+  b('Reset progress','ghost',async()=>{if(!confirm('Reset all progress for '+g.receiverName+'? Their letters will lock again.'))return;try{await API.resetGame(g.id);toast('Progress reset.');load()}catch(e){toast(e.message)}});
+  b('Delete','danger',async()=>{if(!confirm('Delete this game and its link permanently?'))return;try{await API.deleteGame(g.id);toast('Game deleted.');load()}catch(e){toast(e.message)}});
+  c.appendChild(row);box.appendChild(c)})}
+</script></body></html>

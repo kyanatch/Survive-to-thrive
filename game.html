@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Survive to Thrive – Level 1</title>
+<style>
+:root{--bg:#0d1115;--panel:#1a2128;--ink:#e3dfd3;--dim:#8d96a0;--sig:#5fd1c2;--red:#d4513b;--paper:#efe6d2;--pt:#2b2418;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1115}}
+:root[data-theme="dark"]{--bg:#0d1115}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font:700 clamp(2.4rem,9vw,4.4rem)/1 Impact,"Arial Narrow Bold",sans-serif;letter-spacing:.02em;margin:0 0 .4rem}
+.scr{display:none;max-width:760px;margin:0 auto;padding:28px 18px}.scr.on{display:block}
+button{font:inherit;background:var(--sig);color:#0c1a18;border:0;padding:.7rem 1.3rem;border-radius:4px;font-weight:700;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--dim)}
+button:disabled{opacity:.4;cursor:not-allowed}
+textarea,input{width:100%;background:var(--panel);color:var(--ink);border:1px solid #38424c;border-radius:4px;padding:.6rem;font:inherit}
+textarea{min-height:120px;resize:vertical}label{display:block;margin:1rem 0 .3rem;color:var(--dim)}
+.note{color:var(--dim);font-size:.9rem}.intro p{font-size:1.15rem;margin:.8rem 0}
+#gwrap{position:relative;max-width:1100px;margin:0 auto;aspect-ratio:16/9;background:#000;overflow:hidden}
+canvas{width:100%;height:100%;display:block}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%)}
+#flash{position:absolute;inset:0;pointer-events:none;background:#c0281a;opacity:0;transition:opacity .25s}
+.hud{position:absolute;left:12px;bottom:12px;font-size:.8rem;color:var(--dim);display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.bar{width:140px;height:8px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden;display:inline-block;margin-left:6px;vertical-align:middle}
+.bar i{display:block;height:100%}
+#prompt{position:absolute;left:0;right:0;bottom:22%;text-align:center;color:var(--ink);text-shadow:0 1px 4px #000}
+#msg{position:absolute;left:0;right:0;top:12px;text-align:center;color:var(--sig);text-shadow:0 1px 4px #000;padding:0 12px}
+#xh{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:rgba(255,255,255,.7);border-radius:50%;pointer-events:none}
+.ov{position:absolute;inset:0;background:rgba(8,11,14,.94);display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
+.ov.on{display:flex}
+#grid{display:grid;grid-template-columns:repeat(4,64px);gap:8px;margin:14px 0}
+#grid button{width:64px;height:64px;background:var(--panel);color:var(--ink);border:1px solid #3a4651;padding:0}
+#grid button.nx{background:var(--sig);color:#0c1a18}#grid button.ok{background:#25332f;color:var(--dim)}
+.paper{background:var(--paper);color:var(--pt);font:1.1rem/1.75 Georgia,"Times New Roman",serif;padding:26px 24px;border-radius:3px;max-height:56vh;overflow:auto;white-space:pre-wrap;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+<style id="site-theme">
+:root{--bg:#0e110f;--panel:#171d18;--ink:#e9e2cf;--dim:#9aa28f;--sig:#a8c97a;--red:#c2402f}
+html,body{background:radial-gradient(1200px 600px at 70% -10%,#243326 0,transparent 60%),#0e110f;min-height:100vh}
+h1,h2,h3{font-family:"Bebas Neue",Impact,"Arial Narrow Bold",sans-serif;font-weight:400;letter-spacing:.05em}
+h1{font-size:clamp(2.4rem,8vw,4.2rem);line-height:1.05}
+#intro{max-width:640px;margin:9vh auto 0;background:#171d18;border:1px solid #2c382d;border-top:3px solid #4d5d3a;border-radius:8px;padding:30px 28px;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+#intro h1{color:#d9a93c}#intro p{color:#e9e2cf}
+#intro p.note{color:#9aa28f;border-top:1px solid #2c382d;padding-top:14px;margin-top:22px;font-size:.88rem}
+button{background:#d9a93c;color:#241a06;border:1px solid #f0c766;transition:transform .15s,background .15s}
+button:hover{background:#e8b94c;transform:translateY(-1px)}button:focus-visible{outline:3px solid #d9a93c;outline-offset:2px}
+button.ghost{background:transparent;color:#e9e2cf;border:1px solid #56644a}button.ghost:hover{background:#1d2a1f}
+#go{font-size:1.1rem;padding:.8rem 1.8rem}
+.ov{background:rgba(14,17,15,.95)}.ov h2{color:#efe3c8;font-size:2.4rem;margin:0 0 .4rem}.ov p{color:#e9e2cf}
+#grid button{background:#171d18;color:#e9e2cf;border:1px solid #38473a}#grid button.nx{background:#a8c97a;color:#12200a}#grid button.ok{background:#25332a;color:#9aa28f}
+textarea,input{border-color:#38473a}.hud{color:#c9d0bd}
+</style></head><body>
+
+<section class="scr intro" id="intro">
+<h1 id="ih">Level 1</h1>
+<p id="pnote" class="note"></p>
+<p id="i1"></p>
+<p id="i2"></p>
+<p class="note">Click the game to capture the mouse (arrow keys also turn). WASD move · Shift sprint · Space jump · C crouch · Click swing · E use · H bandage · F craft jammer · G throw it</p>
+<p><button id="go">Start level</button></p>
+</section>
+
+<section id="game" style="display:none">
+<div id="gwrap">
+<canvas id="cv" tabindex="0" aria-label="Game view"></canvas>
+<div id="vig"></div><div id="flash"></div><div id="xh"></div>
+<div id="msg" role="status"></div><div id="prompt"></div>
+<div class="hud"><span>Health<span class="bar"><i id="hp" style="background:var(--red)"></i></span></span><span>Stamina<span class="bar"><i id="st" style="background:var(--sig)"></i></span></span><span>Pipe<span class="bar"><i id="du" style="background:#c9a64b"></i></span></span><span>Bandages: <b id="bn">0</b></span></div>
+<div class="ov" id="hack"><h2>Server room lock</h2><p class="note">Press the lit tiles in order. <span id="tm"></span></p><div id="grid"></div></div>
+<div class="ov" id="clue"><h2>Server log</h2><p id="ct" style="max-width:460px">ARCHIVE ACCESS: user "E. Reyes", virology data share, last sync 3 months ago. Folder status: encrypted. Owner contact: M. Reyes (daughter).</p><button id="clx">Close</button></div>
+<div class="ov" id="dead"><h2>You were overrun</h2><p class="note">Retry restarts this level.</p><button id="retry">Retry level</button></div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const show=id=>{["intro"].forEach(s=>$(s).classList.toggle("on",s===id));$("game").style.display=id==="game"?"block":"none";if(id!=="game")try{document.exitPointerLock()}catch(e){}};
+const store={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+var LV=1,curL=1;
+const INTRO={1:["Level 1","Maya is working late when the city's emergency alarms start.","The evacuation fails. The building is overrun. She is sealed in the server room."],6:["Level 6: The Northern Research Lab","Maya and Dev reach the lab with all three components.","The synthesis machine is locked, and something waits in the dark."],5:["Level 5: The Hydro Dam","The lab's power is cut. The only way to restore it is the dam's generator.","Hold the yard, find the valves, and keep Dev alive."],4:["Level 4: The Flooded Underground","The subway is the fastest route to the Northern Research Lab.","It is flooded and full of infected. Find the pump room."],3:["Level 3: St. Clara Hospital (boss: The Surgeon)","The hospital was the first place Dr. Reyes sent samples.","Maya believes her mother's second notebook is inside. Dozens of infected fill the wards."],2:["Level 2: Rooftops of Sector Four","Dev and Maya escape to the rooftops.","The radio relay tower is the only way to call for help, and it has been damaged."]};
+function setIntro(){const t=INTRO[LV];$("ih").textContent=t[0];$("i1").textContent=t[1];$("i2").textContent=t[2];$("pnote").style.display=LV===1?"":"none"}
+function showLetter(p,n){try{document.exitPointerLock()}catch(e){}parent.postMessage({as:1,type:"complete",level:n||LV},location.origin)}
+$("go").onclick=()=>{show("game");resize();reset();if(!started){started=1;loop()}$("cv").focus()};
+
+/* ---------- 3D ---------- */
+const cv=$("cv"),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene();S.background=new THREE.Color(0x04070a);S.fog=new THREE.FogExp2(0x04070a,0.075);
+const cam=new THREE.PerspectiveCamera(72,16/9,.05,60);S.add(cam);
+function resize(){const w=$("gwrap").clientWidth,h=$("gwrap").clientHeight||w*9/16;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener("resize",resize);
+function tex(base,n,lines,rx,ry){const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");g.fillStyle=base;g.fillRect(0,0,256,256);
+ for(let i=0;i<n;i++){const v=Math.random()*60|0;g.fillStyle=`rgba(${v},${v},${v},.18)`;g.fillRect(Math.random()*256,Math.random()*256,Math.random()*5+1,Math.random()*5+1)}
+ g.strokeStyle="rgba(0,0,0,.35)";g.lineWidth=2;for(let i=0;i<lines;i++){g.strokeRect(0,i*256/lines,256,256/lines)}
+ for(let i=0;i<8;i++){g.fillStyle="rgba(30,20,10,.12)";g.beginPath();g.arc(Math.random()*256,Math.random()*256,Math.random()*40+10,0,7);g.fill()}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);return t}
+const mWall=new THREE.MeshStandardMaterial({map:tex("#6b6a62",900,4,3,1),roughness:.95});
+const mFloor=new THREE.MeshStandardMaterial({map:tex("#3a3d3f",1200,2,14,2),roughness:.7,metalness:.1});
+const mCeil=new THREE.MeshStandardMaterial({map:tex("#4a4c4c",600,4,10,2),roughness:1});
+const mCrate=new THREE.MeshStandardMaterial({map:tex("#6a5233",800,5,1,1),roughness:.9});
+const mMetal=new THREE.MeshStandardMaterial({color:0x1b2026,roughness:.4,metalness:.7});
+let colliders=[];
+function box(x,y,z,w,h,d,m,col){const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);me.position.set(x,y,z);me.castShadow=me.receiveShadow=true;S.add(me);if(col)colliders.push([x-w/2,z-d/2,x+w/2,z+d/2]);return me}
+function plane(x,y,z,w,d,m,rot){const p=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);p.rotation.x=rot;p.position.set(x,y,z);p.receiveShadow=true;S.add(p)}
+plane(11,0,0,50,14,mFloor,-Math.PI/2);plane(11,3.2,0,50,14,mCeil,Math.PI/2);
+const T=.4,H=3.2;
+function wall(x1,z1,x2,z2){box((x1+x2)/2,H/2,(z1+z2)/2,Math.abs(x2-x1)+T,H,Math.abs(z2-z1)+T,mWall,1)}
+wall(-12,-6,-2,-6);wall(-12,6,-2,6);wall(-12,-6,-12,6);wall(-2,-6,-2,-1.3);wall(-2,1.3,-2,6);
+wall(-2,-4,34,-4);wall(-2,4,34,4);wall(34,-4,34,4);
+// doorway frame fill (hallway corners behind divider)
+const door=box(-2,1.5,0,.25,3,2.6,new THREE.MeshStandardMaterial({color:0x4a1a14,emissive:0x5a1208,roughness:.5,metalness:.6}),0);
+const doorCol=[-2.15,-1.3,-1.85,1.3];colliders.push(doorCol);
+// server racks
+for(let i=0;i<4;i++){const z=-4.5+i*2.2;box(-10.8,1.1,z,1.2,2.2,.9,mMetal,1);for(let k=0;k<6;k++){const l=new THREE.Mesh(new THREE.BoxGeometry(.04,.04,.04),new THREE.MeshBasicMaterial({color:Math.random()>.3?0x3cff7a:0xff5030}));l.position.set(-10.17,.5+k*.3,z+(Math.random()-.5)*.6);S.add(l)}}
+box(-6,.6,3,1.6,1.2,.8,mCrate,1);box(-6,1.1,3,.5,.1,.4,mMetal,0);
+// terminal
+const term=box(-6,.95,-4.6,.9,.1,.5,mMetal,1);box(-6,.5,-4.6,.8,.9,.5,mMetal,0);
+const scr=new THREE.Mesh(new THREE.PlaneGeometry(.7,.45),new THREE.MeshBasicMaterial({color:0x5fd1c2}));scr.position.set(-6,1.3,-4.7);scr.rotation.x=-.2;S.add(scr);
+// hallway clutter
+[[4,-2.5,2,1.2,1.4],[11,2.6,1.6,1.1,1.2],[17,-2.6,2.4,1.4,1.2],[24,2.2,1.5,1.2,1.5],[28.5,-2.4,1.8,1,1.3]].forEach(c=>box(c[0],c[3]/2,c[1],c[2],c[3],c[4],mCrate,1));
+// exit
+const exitDoor=new THREE.Mesh(new THREE.BoxGeometry(.2,2.8,2.4),new THREE.MeshBasicMaterial({color:0x9ff0e4}));exitDoor.position.set(33.7,1.4,0);S.add(exitDoor);
+const exitL=new THREE.PointLight(0x7fffe9,1.6,14);exitL.position.set(31.5,2,0);S.add(exitL);
+// lights
+S.add(new THREE.AmbientLight(0x1c2630,.9));
+const lights=[];[[-7,0xff3a20,1.4],[3,0xffd9a0,1.1],[13,0xffd9a0,1.1],[23,0xffd9a0,1.1]].forEach(a=>{const l=new THREE.PointLight(a[1],a[2],16);l.position.set(a[0],2.9,0);S.add(l);lights.push({l,b:a[2],p:Math.random()*9});const tube=box(a[0],3.12,0,1.6,.06,.2,new THREE.MeshBasicMaterial({color:a[1]}),0);tube.castShadow=false});
+const torch=new THREE.SpotLight(0xfff2d8,2.2,28,.5,.55,1.4);torch.castShadow=true;torch.shadow.mapSize.set(1024,1024);torch.position.set(.15,-.1,0);cam.add(torch);torch.target.position.set(0,0,-5);cam.add(torch.target);
+// viewmodel pipe
+const arm=new THREE.Group();const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.03,.035,.95,10),new THREE.MeshStandardMaterial({color:0x8b8f94,roughness:.4,metalness:.8}));pipe.position.y=.38;arm.add(pipe);
+const hand=new THREE.Mesh(new THREE.SphereGeometry(.07,10,10),new THREE.MeshStandardMaterial({color:0xc39a7c}));arm.add(hand);
+arm.position.set(.38,-.4,-.6);arm.rotation.set(-.3,0,-.35);cam.add(arm);
+// humanoids
+function human(skin,shirt,zomb){const g=new THREE.Group();const sm=new THREE.MeshStandardMaterial({color:skin,roughness:.9}),cm=new THREE.MeshStandardMaterial({color:shirt,roughness:.9}),pm=new THREE.MeshStandardMaterial({color:0x2a2e36,roughness:.9});
+ const add=(geo,m,x,y,z)=>{const me=new THREE.Mesh(geo,m);me.position.set(x,y,z);me.castShadow=true;g.add(me);return me};
+ add(new THREE.BoxGeometry(.5,.7,.28),cm,0,1.1,0);const head=add(new THREE.SphereGeometry(.17,12,12),sm,0,1.62,0);
+ const mk=(x)=>{const p=new THREE.Group();p.position.set(x,.75,0);const l=new THREE.Mesh(new THREE.BoxGeometry(.19,.75,.2),pm);l.position.y=-.37;l.castShadow=true;p.add(l);g.add(p);return p};
+ const legs=[mk(-.13),mk(.13)];
+ const ma=(x)=>{const p=new THREE.Group();p.position.set(x,1.4,0);const a=new THREE.Mesh(new THREE.BoxGeometry(.12,.62,.12),zomb?sm:cm);a.position.y=-.3;a.castShadow=true;p.add(a);g.add(p);if(zomb)p.rotation.x=-1.4;return p};
+ const arms=[ma(-.33),ma(.33)];
+ if(zomb){head.rotation.z=.25;const eye=new THREE.Mesh(new THREE.SphereGeometry(.03,6,6),new THREE.MeshBasicMaterial({color:0xff3b1a}));[-.06,.06].forEach(x=>{const e=eye.clone();e.position.set(x,1.64,.15);g.add(e)})}
+ g.userData={legs,arms};return g}
+const dev=human(0xc39a7c,0x3a6ea8,false);dev.position.set(32.4,0,0);dev.rotation.y=-Math.PI/2;S.add(dev);
+const devL=new THREE.PointLight(0x6fa0e0,.3,4);devL.position.set(32,2,0);S.add(devL);
+// state
+let P,Z=[],items=[],keys={},yaw=0,pitch=0,locked=false,noLock=false,hk=null,hackOn=false,state="play",started=0,swing=0,swingHit=false,parts=[],doorOpen=false,t0=0,clueOpen=false;
+const clock=new THREE.Clock();
+function say(t){$("msg").textContent=t}
+function reset(){
+ if(LV===2&&!built2)build2();if(LV===3&&!built3)build3();if(LV>=4&&!B[LV]){B[LV]=1;[0,0,0,build4,build5,build6][LV-1]()}setVis(LV);colliders=[col1,col2,col3,col4,col5,col6][LV-1];plat=LV===2?PLAT:null;Z.forEach(z=>S.remove(z.m));items.forEach(i=>S.remove(i.m));Z=[];items=[];jam=null;night=false;$("dead").querySelector("h2").textContent="You were overrun";if(LV===2){reset2();return}if(LV>=3){[0,0,reset3,reset4,reset5,reset6][LV-1]();return}
+ P={y:0,vy:0,sc:0,bt:0,jm:0,x:-9,z:0,hp:100,st:100,du:100,hasPipe:false,b:0,bob:0,cd:0};doorOpen=false;door.position.y=1.5;colliders[colliders.indexOf(doorCol)]=doorCol;if(!colliders.includes(doorCol))colliders.push(doorCol);
+ yaw=-Math.PI/2*-1;yaw=-Math.PI/2;pitch=0;state="play";hackOn=false;hk=null;clueOpen=false;arm.visible=false;
+ [[8,.8],[13,-.6],[19,.6],[22,-.8],[27,0]].forEach(p=>{const m=human(0x7d9468,0x4a3a3a,true);m.position.set(p[0],0,p[1]);S.add(m);Z.push({m,hp:3,s:"idle",t:Math.random()*3,hit:0,ph:Math.random()*9,wx:0,wz:0,cd:0,dead:0})});
+ const it=(k,x,z,m,label)=>{m.position.set(x,.35,z);S.add(m);items.push({k,x,z,m,label})};
+ const pm=()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.9,8),new THREE.MeshStandardMaterial({color:0xa0a4a8,metalness:.8,roughness:.4,emissive:0x222a30}));m.rotation.z=Math.PI/2;return m};
+ const bm=()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.3,.12,.2),new THREE.MeshStandardMaterial({color:0xf0ece0,emissive:0x303030}));const c=new THREE.Mesh(new THREE.BoxGeometry(.1,.125,.06),new THREE.MeshBasicMaterial({color:0xc02818}));m.add(c);return m};
+ it("pipe",-10,-3.2,pm(),"pick up pipe");it("pipe",5,3.4,pm(),"pick up pipe");it("band",-4,-4,bm(),"take bandage");it("band",15,0,bm(),"take bandage");
+ $("bn").textContent=0;["hack","clue","dead"].forEach(i=>$(i).classList.remove("on"));
+ say("You are sealed in. Find the pipe, read the terminal, then hack the door (E).");
+}
+function solid(x,z,r){for(const c of colliders)if(x>c[0]-r&&x<c[2]+r&&z>c[1]-r&&z<c[3]+r)return true;return false}
+function mv(o,dx,dz,r){if(!solid(o.x+dx,o.z,r))o.x+=dx;if(!solid(o.x,o.z+dz,r))o.z+=dz}
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();keys[k]=1;if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k)&&document.activeElement===cv)e.preventDefault();
+ if(!P||state!=="play"||hackOn||clueOpen)return;
+ if(k==="f"){if(P.sc>0&&P.bt>0){P.sc--;P.bt--;P.jm++;say("Signal jammer crafted. Press G to throw it.")}else say("You need scrap and a battery.")}
+ if(k==="g"&&P.jm>0){P.jm--;const[fx,fz]=dirv();jam={x:P.x+fx*9,z:P.z+fz*9,t:10};say("Jammer thrown. The infected are drawn to it for 10 seconds.")}
+ if(k==="e")use();if(k==="h"&&P.b>0&&P.hp<100){P.b--;P.hp=Math.min(100,P.hp+35);$("bn").textContent=P.b}});
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=0);
+document.addEventListener("pointerlockchange",()=>locked=document.pointerLockElement===cv);
+document.addEventListener("mousemove",e=>{if(locked){yaw-=e.movementX*.0024;pitch=Math.max(-1.3,Math.min(1.3,pitch-e.movementY*.0024))}});
+cv.addEventListener("mousedown",()=>{if(state!=="play"||hackOn||clueOpen)return;
+ if(!locked&&!noLock){try{cv.requestPointerLock();setTimeout(()=>{if(!locked)noLock=true},400)}catch(e){noLock=true}return}
+ attack()});
+function attack(){if(!P.hasPipe){say("You have no weapon. Find a pipe.");return}if(swing>0)return;swing=.45;swingHit=false;P.du=Math.max(0,P.du-8);P.st=Math.max(0,P.st-8)}
+function dirv(){return[-Math.sin(yaw),-Math.cos(yaw)]}
+function hitCheck(){const[fx,fz]=dirv();for(const z of Z){if(z.dead)continue;const dx=z.m.position.x-P.x,dz=z.m.position.z-P.z,d=Math.hypot(dx,dz);
+ if(d<2.3&&(dx*fx+dz*fz)/d>.55){z.hp-=(z.boss&&z.ex>0?2:1);z.hit=.25;if(!z.boss)z.s="chase";const k=1/d;mv({get x(){return z.m.position.x},set x(v){z.m.position.x=v},get z(){return z.m.position.z},set z(v){z.m.position.z=v}},dx*k*.9,dz*k*.9,.35);blood(z.m.position.x,1.3,z.m.position.z);
+  if(z.hp<=0){z.dead=1;z.s="dead"}}}
+ if(P.du<=0){P.hasPipe=false;arm.visible=false;say("Your pipe broke. Find another.")}}
+function blood(x,y,z){for(let i=0;i<10;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.03,5,5),new THREE.MeshBasicMaterial({color:0x8a0f08}));m.position.set(x,y,z);S.add(m);parts.push({m,vx:(Math.random()-.5)*3,vy:Math.random()*2.5,vz:(Math.random()-.5)*3,l:.7})}}
+function near(x,z,d){return Math.hypot(P.x-x,P.z-z)<d}
+function use(){
+ if(LV===2&&near(63,0,2.6)){startWire();return}
+ if(LV===3&&inter3())return;if(LV>=4&&[0,0,0,inter4,inter5,inter6][LV-1]())return;
+ for(let i=0;i<items.length;i++){const it=items[i];if(near(it.x,it.z,1.8)){S.remove(it.m);items.splice(i,1);
+  if(it.k==="pipe"){P.hasPipe=true;P.du=100;arm.visible=true;say("Picked up a pipe. Click to swing.")}else if(it.k==="kit"){kitGot=true;devTreated=true;infHud.style.display="none";say("Treatment kit found. Dev's infection is stabilised.")}else if(it.k==="key"){P.key=1;say("Security keycard taken. The vault is at the end of the ICU.")}else if(it.k==="scrap"){P.sc++;say("Scrap. Press F to craft a jammer (scrap + battery).")}else if(it.k==="batt"){P.bt++;say("Battery. Press F to craft a jammer (scrap + battery).")}else{P.b++;$("bn").textContent=P.b;say("Bandage taken. Press H to heal.")}return}}
+ if(near(-6,-4.6,2)){clueOpen=true;$("clue").classList.add("on");try{document.exitPointerLock()}catch(e){}return}
+ if(!doorOpen&&near(-2,0,2.6)){startHack()}}
+$("clx").onclick=()=>{clueOpen=false;$("clue").classList.remove("on");say(LV===1?"Her name is on the log. Now unlock the door.":"");if(clxCb){const f=clxCb;clxCb=null;f()}cv.focus()};
+$("retry").onclick=()=>{reset();cv.focus()};
+function startHack(){hackOn=true;try{document.exitPointerLock()}catch(e){}$("hack").classList.add("on");
+ const o=[...Array(12).keys()].sort(()=>Math.random()-.5).slice(0,5);hk={o,i:0,t:14};const g=$("grid");g.innerHTML="";
+ for(let n=0;n<12;n++){const b=document.createElement("button");b.setAttribute("aria-label","Tile "+(n+1));b.onclick=()=>{if(!hk)return;if(n===hk.o[hk.i]){hk.i++;if(hk.i>=5){endHack(true);return}hm()}else hk.t=Math.max(0,hk.t-2.5)};g.appendChild(b)}hm()}
+function hm(){[...$("grid").children].forEach((b,n)=>{const ix=hk.o.indexOf(n),done=ix>=0&&ix<hk.i,nx=hk.o[hk.i]===n;b.className=done?"ok":nx?"nx":"";b.textContent=done?"✓":nx?hk.i+1:"•"})}
+function endHack(ok){hk=null;hackOn=false;$("hack").classList.remove("on");
+ if(ok&&hkCb){const f=hkCb;hkCb=null;f()}else if(ok){doorOpen=true;const i=colliders.indexOf(doorCol);if(i>=0)colliders.splice(i,1);say("Door unlocked. Fight or crouch past the infected. Reach Dev at the exit.")}else say("Hack failed. Try again (E).");cv.focus()}
+
+function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
+ if($("game").style.display==="none"){return}
+ if(hk){hk.t-=dt;$("tm").textContent=Math.ceil(hk.t)+"s";if(hk.t<=0)endHack(false)}
+ lights.forEach(o=>{o.l.intensity=o.b*(.75+.25*Math.sin(t*9+o.p)*Math.sin(t*3.1+o.p)+(Math.random()>.985?-.5:0))});
+ if(doorOpen)door.position.y=Math.min(4.6,door.position.y+dt*2.5);
+ items.forEach(i=>{i.m.rotation.y+=dt;i.m.position.y=.4+Math.sin(t*2+i.x)*.05});
+ exitDoor.material.color.setScalar(.7+.3*Math.sin(t*3));
+ parts=parts.filter(p=>{p.l-=dt;p.vy-=9*dt;p.m.position.x+=p.vx*dt;p.m.position.y=Math.max(.02,p.m.position.y+p.vy*dt);p.m.position.z+=p.vz*dt;if(p.l<=0){S.remove(p.m);return false}return true});
+ if(LV===3){if(d1o)door3a.position.y=Math.min(4.6,door3a.position.y+dt*2.5);if(d2o)door3b.position.y=Math.min(4.8,door3b.position.y+dt*2);if(boss&&boss.dead&&!bossDone){bossDone=true;say("The Surgeon falls. Take Component A from the pedestal (E).")}}
+ if(LV>=4&&state==="play"&&!hackOn)[0,0,0,tick4,tick5,tick6][LV-1](dt,t);DR.forEach(d=>{if(d.open)d.m.position.y=Math.min(d.y0+3.2,d.m.position.y+dt*2.5)});
+ bb.style.display=((LV===3||LV===6)&&boss&&!boss.dead&&boss.on!==false&&state==="play")?"block":"none";if(boss)bb.firstChild.style.width=Math.max(0,boss.hp/(boss.max||14)*100)+"%";
+ if(jam&&jam.t>0){jam.t-=dt;jamM.visible=jam.t>0;jamM.position.set(jam.x,.3+Math.sin(t*8)*.1,jam.z)}else jamM.visible=false;
+ if(LV===2&&state==="play"&&!night&&P.x>35){night=true;spawnRunners();S.background.set(0x050914);S.fog.color.set(0x050914);S.fog.density=.03;say("Night falls. Runners ahead. Throw a jammer (G) or fight.")}
+ if(state==="play"&&!hackOn&&!clueOpen)update(dt,t);
+ const crouch=keys.c;cam.position.set(P.x,P.y+(crouch?1.05:1.65)+Math.sin(P.bob)*.045,P.z);cam.rotation.set(pitch,yaw,0,"YXZ");
+ if(swing>0){swing-=dt;const k=1-swing/.45;arm.rotation.set(-.3-Math.sin(k*Math.PI)*1.1,Math.sin(k*Math.PI)*.5,-.35+Math.sin(k*Math.PI)*.2);if(k>.35&&!swingHit){swingHit=true;hitCheck()}}
+ $("hp").style.width=Math.max(0,P.hp)+"%";$("st").style.width=P.st+"%";$("du").style.width=(P.hasPipe?P.du:0)+"%";
+ let pr="";if(state==="play"&&!hackOn&&!clueOpen){for(const it of items)if(near(it.x,it.z,1.8))pr="E: "+it.label;if(!pr&&near(-6,-4.6,2))pr="E: read terminal";if(!pr&&!doorOpen&&near(-2,0,2.6))pr="E: hack door"}
+ if(LV===2&&state==="play"&&!hackOn&&!clueOpen&&!pr&&near(63,0,2.6))pr="E: repair relay";if(LV===3&&state==="play"&&!hackOn&&!clueOpen&&!pr)pr=prompt3();if(LV>=4&&state==="play"&&!hackOn&&!clueOpen&&!pr)pr=[0,0,0,prompt4,prompt5,prompt6][LV-1]();$("prompt").textContent=pr;
+ R.render(S,cam)}
+function update(dt,t){
+ const sprint=keys.shift&&P.st>0,crouch=keys.c;
+ if(keys.arrowleft)yaw+=1.9*dt;if(keys.arrowright)yaw-=1.9*dt;if(keys.arrowup)pitch=Math.min(1.3,pitch+1.4*dt);if(keys.arrowdown)pitch=Math.max(-1.3,pitch-1.4*dt);
+ const f=(keys.w?1:0)-(keys.s?1:0),r=(keys.d?1:0)-(keys.a?1:0),l=Math.hypot(f,r)||1,sp=(crouch?1.5:sprint?6.2:3.6)*(wetNow()?.5:1);
+ const[fx,fz]=dirv(),rx=-fz,rz=fx;
+ if(f||r){mv(P,(fx*f+rx*r)/l*sp*dt,(fz*f+rz*r)/l*sp*dt,.4);P.bob+=dt*(sprint?11:7)}
+ if(sprint&&(f||r))P.st=Math.max(0,P.st-24*dt);else P.st=Math.min(100,P.st+(f||r?10:22)*dt);
+ const gy=groundY(P.x,P.z),onG=!plat||onPlat(P.x,P.z);if(wetNow())P.st=Math.max(0,P.st-6*dt);
+ if(keys[" "]&&P.y<=gy&&P.vy===0&&P.st>8){P.vy=6.4;P.st-=8}
+ P.vy-=18*dt;P.y+=P.vy*dt;if(P.y<=gy&&P.y>gy-.6&&onG&&P.vy<=0){P.y=gy;P.vy=0}
+ if(P.y<-8){P.hp=0;$("dead").querySelector("h2").textContent="You fell"}
+ const sight=crouch?5:12,noise=sprint&&(f||r)?16:0;
+ for(const z of Z){const m=z.m,u=m.userData;
+  if(z.boss&&!z.dead){(z.arch?archAI:bossAI)(z,dt);continue}
+  if(z.dead){m.rotation.x=Math.max(-1.45,m.rotation.x-dt*4);m.position.y=Math.max(.0,m.position.y-dt*.2);continue}
+  z.hit=Math.max(0,z.hit-dt);z.cd-=dt;z.ox=m.position.x;z.oz=m.position.z;
+  let tx=P.x,tz=P.z;if(jam&&jam.t>0&&Math.hypot(jam.x-m.position.x,jam.z-m.position.z)<14){tx=jam.x;tz=jam.z}
+  const dx=tx-m.position.x,dz=tz-m.position.z,d=Math.hypot(dx,dz);
+  const same=doorOpen||(P.x<-2)===(m.position.x<-2);
+  if(same&&(d<sight||d<noise||tx!==P.x)&&z.s!=="attack"&&z.hit<=0)z.s="chase";
+  let spd=0,face=Math.atan2(dx,dz);
+  if(z.s==="idle"){z.t-=dt;if(z.t<0){z.s="wander";z.t=2.5;z.wx=Math.random()*2-1;z.wz=Math.random()*2-1}}
+  else if(z.s==="wander"){spd=.5;face=Math.atan2(z.wx,z.wz);mv(m.position,z.wx*.5*dt,z.wz*.5*dt,.35);z.t-=dt;if(z.t<0){z.s="idle";z.t=2}}
+  else if(z.s==="chase"){const v=z.v||1.5;spd=v;mv(m.position,dx/d*v*dt,dz/d*v*dt,.35);if(d<1.15)z.s="attack";if(d>sight*2.2&&!noise)z.s="idle"}
+  else if(z.s==="attack"){spd=.2;if(z.cd<=0){z.cd=1;if(Math.hypot(P.x-m.position.x,P.z-m.position.z)<1.5){P.hp-=12;$("flash").style.opacity=.55;setTimeout(()=>$("flash").style.opacity=0,200)}}if(d>1.6)z.s="chase"}
+  m.rotation.y=face;z.ph+=dt*spd*5;u.legs[0].rotation.x=Math.sin(z.ph)*.6;u.legs[1].rotation.x=-Math.sin(z.ph)*.6;u.arms[0].rotation.x=-1.4+Math.sin(z.ph*.5)*.15;u.arms[1].rotation.x=-1.4-Math.sin(z.ph*.5)*.15;m.position.y=z.hit>0?.04:0;if(plat&&!onPlat(m.position.x,m.position.z)){m.position.x=z.ox;m.position.z=z.oz}}
+ if(P.hp<=0){state="dead";$("dead").classList.add("on");try{document.exitPointerLock()}catch(e){}}
+ if(LV===1&&doorOpen&&P.x>31.2){state="won";showLetter(false,1)}
+}
+
+/* ---------- LEVEL 2 ---------- */
+const L1set=S.children.filter(o=>o!==cam),col1=colliders;let col2=[],L2set=[],built2=false,col3=[],L3set=[],built3=false;
+var jam=null,plat=null,night=false;
+const PLAT=[[0,-6,18,6],[21,-6,35,6],[38,-6,54,6],[57,-6,70,6]];
+const onPlat=(x,z)=>PLAT.some(p=>x>p[0]&&x<p[2]&&z>p[1]&&z<p[3]);
+const jamM=new THREE.Mesh(new THREE.SphereGeometry(.18,10,10),new THREE.MeshBasicMaterial({color:0xffa030}));jamM.visible=false;S.add(jamM);
+function setVis(n){[L1set,L2set,L3set,L4set,L5set,L6set].forEach((a,i)=>a.forEach(o=>o.visible=i+1===n));const c=[0x04070a,0x0b1224,0x050a0a,0x040a0e,0x1a2430,0x070a10][n-1];S.background.set(c);S.fog.color.set(c);S.fog.density=[.075,.02,.06,.07,.035,.05][n-1]}
+function build2(){built2=true;colliders=col2;const before=new Set(S.children);
+ const mR=new THREE.MeshStandardMaterial({map:tex("#4a4d50",1400,3,5,2),roughness:.95});
+ PLAT.forEach(p=>{const cx=(p[0]+p[2])/2,w=p[2]-p[0];box(cx,-.3,0,w,.6,12,mR,0);box(cx,.5,-6,w,1,.3,mWall,1);box(cx,.5,6,w,1,.3,mWall,1)});
+ [[7,-2,2,1.4,1.6],[26,2.5,2.2,1.6,1.4],[45,-2,2.6,1.2,1.6],[10,3.5,1.6,1,1.2],[50,3,2,1.2,1.6]].forEach(c=>box(c[0],c[3]/2,c[1],c[2],c[3],c[4],mMetal,1));
+ const wc=document.createElement("canvas");wc.width=64;wc.height=128;const g=wc.getContext("2d");g.fillStyle="#0b0f16";g.fillRect(0,0,64,128);
+ for(let y=4;y<128;y+=10)for(let x=4;x<64;x+=10){g.fillStyle=Math.random()>.82?"#e8c36a":"#141b26";g.fillRect(x,y,5,6)}
+ const wt=new THREE.CanvasTexture(wc);wt.wrapS=wt.wrapT=THREE.RepeatWrapping;
+ for(let i=0;i<34;i++){const h=10+Math.random()*34,w=5+Math.random()*7,x=-30+i*3.6+Math.random()*3,z=(Math.random()>.5?1:-1)*(24+Math.random()*50);const t=wt.clone();t.needsUpdate=true;t.repeat.set(w/6,h/12);const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),new THREE.MeshBasicMaterial({map:t,color:0x8892a8}));m.position.set(x,h/2-12,z);S.add(m)}
+ const moon=new THREE.Mesh(new THREE.SphereGeometry(4,16,16),new THREE.MeshBasicMaterial({color:0xdfe8ff,fog:false}));moon.position.set(-40,45,-70);S.add(moon);
+ const dl=new THREE.DirectionalLight(0x7f9cd0,.8);dl.position.set(-20,40,-20);S.add(dl);S.add(new THREE.AmbientLight(0x2a3a58,1.1));
+ const gl=new THREE.PointLight(0xff7a30,1.4,70);gl.position.set(30,-4,-28);S.add(gl);
+ const tw=new THREE.Mesh(new THREE.BoxGeometry(.8,26,.8),mMetal);tw.position.set(67,13,-3.5);S.add(tw);
+ for(let y=3;y<24;y+=4){const b=new THREE.Mesh(new THREE.BoxGeometry(3,.15,.15),mMetal);b.position.set(67,y,-3.5);S.add(b)}
+ const tl=new THREE.PointLight(0xff2a1a,2,24);tl.position.set(67,26.5,-3.5);S.add(tl);
+ box(63,.7,0,1,1.4,.7,mMetal,1);const sc=new THREE.Mesh(new THREE.PlaneGeometry(.7,.5),new THREE.MeshBasicMaterial({color:0xff4a30}));sc.position.set(62.49,1,0);sc.rotation.y=-Math.PI/2;S.add(sc);
+ L2set=S.children.filter(o=>!before.has(o));colliders=col1}
+function reset2(){
+ P={y:0,vy:0,sc:0,bt:0,jm:0,x:2,z:0,hp:100,st:100,du:100,hasPipe:false,b:0,bob:0,cd:0};doorOpen=true;yaw=-Math.PI/2;pitch=0;state="play";hackOn=false;hk=null;clueOpen=false;arm.visible=false;
+ const wk=(x,z)=>{const m=human(0x7d9468,0x3a4a5a,true);m.position.set(x,0,z);S.add(m);Z.push({m,hp:3,s:"idle",t:Math.random()*3,hit:0,ph:Math.random()*9,wx:0,wz:0,cd:0,dead:0})};
+ wk(11,1.5);wk(16,-2);wk(28,0);
+ const gm=(c,w,h,d)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.35}));
+ [["pipe",4,-3,gm(0xa0a4a8,.9,.07,.07),"pick up pipe"],["scrap",8,3,gm(0xb0703a,.25,.2,.25),"pick up scrap"],["batt",13,-3,gm(0x4ac05a,.1,.25,.1),"pick up battery"],["band",25,3,gm(0xf0ece0,.3,.12,.2),"take bandage"],["scrap",30,-3,gm(0xb0703a,.25,.2,.25),"pick up scrap"],["batt",33,3,gm(0x4ac05a,.1,.25,.1),"pick up battery"],["band",44,2,gm(0xf0ece0,.3,.12,.2),"take bandage"],["pipe",50,-3,gm(0xa0a4a8,.9,.07,.07),"pick up pipe"]].forEach(a=>{a[3].position.set(a[1],.4,a[2]);S.add(a[3]);items.push({k:a[0],x:a[1],z:a[2],m:a[3],label:a[4]})});
+ $("bn").textContent=0;["hack","clue","dead","wire"].forEach(i=>$(i).classList.remove("on"));
+ say("Rooftops of Sector Four. Hold Shift and press Space to jump the gaps. Collect scrap and batteries.")}
+function spawnRunners(){[[44,-2],[48,2],[52,0]].forEach(p=>{const m=human(0x9a7a68,0x6a1f1f,true);m.position.set(p[0],0,p[1]);S.add(m);Z.push({m,hp:2,v:3.4,s:"chase",t:0,hit:0,ph:Math.random()*9,wx:0,wz:0,cd:0,dead:0})})}
+const wd=document.createElement("div");wd.className="ov";wd.id="wire";wd.innerHTML='<h2>Relay control box</h2><p class="note">Pick a wire, then the port with the same letter and colour.</p><div style="display:flex;gap:70px;margin:16px 0"><div id="wa" style="display:flex;flex-direction:column;gap:10px"></div><div id="wb" style="display:flex;flex-direction:column;gap:10px"></div></div><button class="ghost" id="wx">Close</button>';$("gwrap").appendChild(wd);
+let wsel=null,wdone=0;
+$("wx").onclick=()=>{wd.classList.remove("on");hackOn=false;cv.focus()};
+function startWire(){hackOn=true;try{document.exitPointerLock()}catch(e){}wd.classList.add("on");wsel=null;wdone=0;
+ const cols=["#d4513b","#5fd1c2","#e8c36a","#7a8cff"],sh=a=>[...a].sort(()=>Math.random()-.5);
+ ["wa","wb"].forEach(id=>{const c=$(id);c.innerHTML="";sh(cols).forEach(col=>{const b=document.createElement("button");b.style.cssText="width:90px;height:38px;color:#10181c;border:2px solid transparent;background:"+col;b.textContent="ABCD"[cols.indexOf(col)];b.setAttribute("aria-label",(id==="wa"?"Wire ":"Port ")+b.textContent);
+  b.onclick=()=>{if(b.disabled)return;if(id==="wa"){[...$("wa").children].forEach(x=>x.style.borderColor="transparent");b.style.borderColor="#fff";wsel=b}else if(wsel&&wsel.textContent===b.textContent){wsel.disabled=b.disabled=true;wsel.style.opacity=b.style.opacity=.3;wsel=null;if(++wdone>=4)finish2()}};c.appendChild(b)})})}
+function finish2(){wd.classList.remove("on");state="won";hackOn=false;say("Relay online. A faint signal points to St. Clara Hospital. A message from Dr. Reyes' folder unlocks on Maya's device.");setTimeout(()=>showLetter(false,2),3200)}
+
+/* ---------- LEVEL 3 ---------- */
+var boss=null,bossDone=false,d1o=false,d2o=false,gotA=false,hkCb=null;
+let door3a,door3b;const doorC1=[21.8,-1.3,22.2,1.3],doorC2=[49.8,-1.3,50.2,1.3];
+const bb=document.createElement("div");bb.style.cssText="position:absolute;top:44px;left:25%;right:25%;height:8px;background:rgba(255,255,255,.12);display:none";bb.innerHTML='<i style="display:block;height:100%;width:100%;background:#d4513b"></i>';$("gwrap").appendChild(bb);
+function hurt(n){P.hp-=n;$("flash").style.opacity=.55;setTimeout(()=>$("flash").style.opacity=0,200)}
+function spawnW(x,z){const m=human(0x7d9468,0x3a4a5a,true);m.position.set(x,0,z);S.add(m);const o={m,hp:3,s:"idle",t:Math.random()*3,hit:0,ph:Math.random()*9,wx:0,wz:0,cd:0,dead:0};Z.push(o);return o}
+function spawnBoss(){const m=human(0xbfb5a8,0x4f7a6a,true);m.scale.setScalar(1.45);m.position.set(62,0,0);const saw=new THREE.Mesh(new THREE.BoxGeometry(.08,.5,1),mMetal);saw.position.set(.45,1.1,.6);m.add(saw);S.add(m);boss={m,boss:true,hp:14,s:"walk",t:2.5,cd:0,hit:0,ph:0,dead:0,mat:m.children[0].material};Z.push(boss)}
+function bossAI(z,dt){const m=z.m,u=m.userData,dx=P.x-m.position.x,dz=P.z-m.position.z,d=Math.hypot(dx,dz)||1,ph=z.hp>9?1:z.hp>4?2:3;
+ if(ph!==z.ph0){if(z.ph0)say(ph===2?"The Surgeon is enraged.":"He is calling the infected!");z.ph0=ph}
+ z.cd-=dt;z.t-=dt;z.ex=Math.max(0,(z.ex||0)-dt);z.ph+=dt*4;u.legs[0].rotation.x=Math.sin(z.ph)*.5;u.legs[1].rotation.x=-Math.sin(z.ph)*.5;
+ if(ph===3){z.sumT=(z.sumT===undefined?3:z.sumT)-dt;if(z.sumT<=0){z.sumT=14;spawnW(m.position.x+2,m.position.z+2);spawnW(m.position.x-2,m.position.z-2)}}
+ const sp=ph===1?2.1:ph===2?3.1:3.4;
+ if(z.s==="tele"){m.rotation.y=Math.atan2(dx,dz);z.mat.emissive.setHex(0xaa1010);if(z.t<=0){z.s="charge";z.t=1;z.cx=dx/d;z.cz=dz/d;z.mat.emissive.setHex(0)}}
+ else if(z.s==="charge"){const v=ph===1?9:11;mv(m.position,z.cx*v*dt,z.cz*v*dt,.6);if(Math.hypot(P.x-m.position.x,P.z-m.position.z)<1.6&&z.cd<=0){z.cd=1;hurt(30)}if(z.t<=0){z.s="stun";z.t=1.8;z.ex=1.8;z.mat.emissive.setHex(0x103a70)}}
+ else if(z.s==="stun"){if(z.t<=0){z.s="walk";z.t=2.2;z.mat.emissive.setHex(0)}}
+ else{m.rotation.y=Math.atan2(dx,dz);if(d>2.2)mv(m.position,dx/d*sp*dt,dz/d*sp*dt,.6);else if(z.cd<=0){z.cd=1.1;hurt(14)}if(z.t<=0&&d>3.5){z.s="tele";z.t=.9}else if(z.t<=0)z.t=.8}
+ m.position.y=0}
+function build3(){built3=true;colliders=col3;const before=new Set(S.children);
+ const mTile=new THREE.MeshStandardMaterial({map:tex("#8a9696",900,8,18,4),roughness:.35,metalness:.1}),mBed=new THREE.MeshStandardMaterial({color:0xd8dcd8,roughness:.8});
+ plane(36,0,0,72,18,mTile,-Math.PI/2);plane(36,3.2,0,72,18,mCeil,Math.PI/2);
+ wall(0,-5,22,-5);wall(0,5,22,5);wall(0,-5,0,5);wall(22,-5,22,-1.3);wall(22,1.3,22,5);
+ wall(22,-5,34,-5);wall(22,5,34,5);wall(34,-5,34,-1.3);wall(34,1.3,34,5);
+ wall(34,-5,50,-5);wall(34,5,50,5);wall(50,-9,50,-1.3);wall(50,1.3,50,9);
+ wall(50,-9,72,-9);wall(50,9,72,9);wall(72,-9,72,9);
+ door3a=box(22,1.5,0,.25,3,2.6,new THREE.MeshStandardMaterial({color:0x2a3a44,emissive:0x331008,roughness:.5,metalness:.7}),0);
+ door3b=box(50,1.6,0,.3,3.2,2.6,new THREE.MeshStandardMaterial({color:0x44505a,emissive:0x3a0c0c,roughness:.4,metalness:.8}),0);col3.push(doorC1,doorC2);
+ [[3,-3.8],[3,3.8],[9,-3.8],[10,3.8],[16,-3.8],[17,3.8],[38,-3.8],[43,3.8]].forEach(b=>box(b[0],.3,b[1],.9,.5,2,mBed,1));
+ box(26,1,-4.5,3,2,.6,mMetal,1);box(31,1,4.5,3,2,.6,mMetal,1);box(28,.5,-4.4,1,1,.6,mMetal,1);
+ const sc=new THREE.Mesh(new THREE.PlaneGeometry(.7,.45),new THREE.MeshBasicMaterial({color:0x5fd1c2}));sc.position.set(28,1.25,-4.09);S.add(sc);
+ box(44,.2,3.4,.5,.3,1.7,new THREE.MeshStandardMaterial({color:0x1d2a44}),0);
+ box(68,.5,0,1,1,1,mMetal,1);const ca=new THREE.Mesh(new THREE.SphereGeometry(.22,16,16),new THREE.MeshBasicMaterial({color:0x7fffe9}));ca.position.set(68,1.3,0);S.add(ca);
+ const bm=new THREE.MeshBasicMaterial({color:0x4a0a08});for(let i=0;i<30;i++){const d=new THREE.Mesh(new THREE.CircleGeometry(.2+Math.random()*.6,10),bm);d.rotation.x=-Math.PI/2;d.position.set(Math.random()*70,.02,(Math.random()-.5)*8);S.add(d)}
+ S.add(new THREE.AmbientLight(0x1c2a28,.9));
+ [[5,0xcfe8dc,1.1,14],[15,0xcfe8dc,1.0,14],[28,0xcfe8dc,1.0,14],[40,0xff3a2a,1.2,14],[47,0xcfe8dc,.9,12],[58,0xffd0b0,1.5,22],[68,0xffd0b0,1.5,22]].forEach(a=>{const l=new THREE.PointLight(a[1],a[2],a[3]);l.position.set(a[0],2.9,0);S.add(l);lights.push({l,b:a[2],p:Math.random()*9});const t=box(a[0],3.12,0,1.6,.06,.2,new THREE.MeshBasicMaterial({color:0xdff5ee}),0);t.castShadow=false});
+ L3set=S.children.filter(o=>!before.has(o));colliders=col1}
+function reset3(){
+ P={y:0,vy:0,sc:0,bt:0,jm:0,key:0,x:2,z:0,hp:100,st:100,du:100,hasPipe:false,b:0,bob:0,cd:0};doorOpen=true;d1o=d2o=gotA=bossDone=false;boss=null;door3a.position.y=1.5;door3b.position.y=1.6;
+ [doorC1,doorC2].forEach(c=>{if(!col3.includes(c))col3.push(c)});yaw=-Math.PI/2;pitch=0;state="play";hackOn=false;hk=null;hkCb=null;clueOpen=false;arm.visible=false;
+ [[6,2],[9,-2],[13,3],[16,-3],[19,0],[20,3],[38,2],[42,-2],[47,1]].forEach(p=>spawnW(p[0],p[1]));
+ const gm=(c,w,h,d)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.35}));
+ const pp=()=>gm(0xa0a4a8,.9,.07,.07),bd=()=>gm(0xf0ece0,.3,.12,.2),sr=()=>gm(0xb0703a,.25,.2,.25),bt=()=>gm(0x4ac05a,.1,.25,.1);
+ [["pipe",3,-3.5,pp(),"pick up pipe"],["band",8,3.5,bd(),"take bandage"],["scrap",12,3,sr(),"pick up scrap"],["band",18,-3.5,bd(),"take bandage"],["batt",30,3,bt(),"pick up battery"],["pipe",38,-3.5,pp(),"pick up pipe"],["key",44,3.2,gm(0x7fffe9,.2,.03,.3),"take keycard"],["band",47,-3.5,bd(),"take bandage"],["pipe",53,-7,pp(),"pick up pipe"],["pipe",53,7,pp(),"pick up pipe"],["band",56,8,bd(),"take bandage"],["scrap",55,-8,sr(),"pick up scrap"],["batt",57,8,bt(),"pick up battery"]].forEach(a=>{a[3].position.set(a[1],.4,a[2]);S.add(a[3]);items.push({k:a[0],x:a[1],z:a[2],m:a[3],label:a[4]})});
+ $("bn").textContent=0;["hack","clue","dead","wire"].forEach(i=>$(i).classList.remove("on"));
+ say("St. Clara Hospital. Find a pipe. Stay quiet or fight your way down the ward.")}
+function inter3(){
+ if(!d1o&&near(22,0,2.8)){hkCb=()=>{d1o=true;col3.splice(col3.indexOf(doorC1),1);say("Records room unlocked. Check the terminal for a patient file.")};startHack();return true}
+ if(near(28,-4,2.4)){clueOpen=true;$("clue").querySelector("h2").textContent="Patient file";$("ct").textContent="PATIENT FILE 0412. Staff sample drop, E. Reyes. Archive password hint: the ward where the first sample was signed in. Component A (Catalyst) is sealed in the surgical vault. Vault access: security keycard, last seen in the ICU.";$("clue").classList.add("on");try{document.exitPointerLock()}catch(e){}return true}
+ if(!d2o&&near(50,0,2.8)){if(P.key){d2o=true;col3.splice(col3.indexOf(doorC2),1);spawnBoss();say("The vault is open. Something large is moving inside.")}else say("The vault needs a keycard. Security kept one in the ICU.");return true}
+ if(boss&&boss.dead&&!gotA&&near(68,0,2.6)){gotA=true;state="won";say("Component A secured. The notebook: Serum-9 was designed to be reversible, but only with all three components.");setTimeout(()=>showLetter(false,3),3500);return true}
+ return false}
+function prompt3(){if(!d1o&&near(22,0,2.8))return"E: hack records door";if(near(28,-4,2.4))return"E: read patient file";if(!d2o&&near(50,0,2.8))return P.key?"E: open vault":"E: vault (needs keycard)";if(boss&&boss.dead&&!gotA&&near(68,0,2.6))return"E: take Component A";return""}
+
+/* ---------- SHARED + LEVELS 4-6 ---------- */
+var B={},clxCb=null,FP=[],G={bitten:false,left:false,pub:true},drained=false,devTreated=false,infT=0,wave=0,waveWait=0,kitGot=false,valveSeq=0,valveT=0,gateDone=false,compC=false,formulaDone=false,synthDone=false,lockerDone=false,ambush=false,devBit=false,d5Open=false,bDone=false,water=null,devM=null,dev5=null,door5=null,door6a=null,door6b=null,vw=[],DR=[];
+let col4=[],L4set=[],col5=[],L5set=[],col6=[],L6set=[];
+const groundY=(x,z)=>{let g=0;for(const f of FP)if(x>f[0]&&x<f[2]&&z>f[1]&&z<f[3])g=Math.max(g,f[4]);return g};
+const wetNow=()=>LV===4&&!drained&&groundY(P.x,P.z)===0&&P.x>8&&P.x<62;
+function mkDoor(x,hh,arr,w){const m=box(x,hh/2,0,.3,hh,w,new THREE.MeshStandardMaterial({color:0x3a4650,emissive:0x3a0c0c,roughness:.5,metalness:.7}),0);const c=[x-.2,-w/2,x+.2,w/2];arr.push(c);const d={m,c,y0:hh/2,open:false,arr};DR.push(d);return d}
+function openD(d){d.open=true;const i=d.arr.indexOf(d.c);if(i>=0)d.arr.splice(i,1)}
+function closeDs(){DR.forEach(d=>{d.open=false;d.m.position.y=d.y0;if(!d.arr.includes(d.c))d.arr.push(d.c)})}
+function label(t,x,y,z){const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");g.fillStyle="#e8c36a";g.font="bold 96px sans-serif";g.textAlign="center";g.fillText(t,64,100);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));sp.position.set(x,y,z);sp.scale.set(.8,.8,1);S.add(sp)}
+const infHud=document.createElement("div");infHud.style.cssText="position:absolute;top:44px;right:14px;color:#e8c36a;display:none;text-shadow:0 1px 4px #000";$("gwrap").appendChild(infHud);
+const ch=document.createElement("div");ch.className="ov";ch.id="chs";ch.innerHTML='<h2 id="cht"></h2><p id="chp" style="max-width:480px"></p><div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><button id="cha"></button><button id="chb" class="ghost"></button></div>';$("gwrap").appendChild(ch);
+function choose(t,p,a,b,cb){hackOn=true;try{document.exitPointerLock()}catch(e){}$("cht").textContent=t;$("chp").textContent=p;$("cha").textContent=a;$("chb").textContent=b;ch.classList.add("on");$("cha").onclick=()=>{ch.classList.remove("on");hackOn=false;cb(0)};$("chb").onclick=()=>{ch.classList.remove("on");hackOn=false;cb(1)}}
+function storyBox(h,t,cb){clueOpen=true;$("clue").querySelector("h2").textContent=h;$("ct").textContent=t;clxCb=cb||null;$("clue").classList.add("on");try{document.exitPointerLock()}catch(e){}}
+const newP=(x,z)=>({y:0,vy:0,sc:0,bt:0,jm:0,key:0,x,z,hp:100,st:100,du:100,hasPipe:false,b:0,bob:0,cd:0});
+function common(){doorOpen=true;yaw=-Math.PI/2;pitch=0;state="play";hackOn=false;hk=null;hkCb=null;clueOpen=false;clxCb=null;arm.visible=false;infHud.style.display="none";boss=null;closeDs();FP=[];["hack","clue","dead","wire","chs"].forEach(i=>$(i)&&$(i).classList.remove("on"));$("bn").textContent=0}
+const gmk=(c,w,h,d,e)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,emissive:e===undefined?c:e,emissiveIntensity:.35}));
+const IM={pipe:()=>gmk(0xa0a4a8,.9,.07,.07),band:()=>gmk(0xf0ece0,.3,.12,.2),scrap:()=>gmk(0xb0703a,.25,.2,.25),batt:()=>gmk(0x4ac05a,.1,.25,.1),kit:()=>gmk(0x7fffe9,.35,.2,.25)};
+const LB={pipe:"pick up pipe",band:"take bandage",scrap:"pick up scrap",batt:"pick up battery",kit:"take treatment kit"};
+function addItems(a){a.forEach(i=>{const m=IM[i[0]]();m.position.set(i[1],.4,i[2]);S.add(m);items.push({k:i[0],x:i[1],z:i[2],m,label:LB[i[0]]})})}
+function spawnS(x,z,leader){const m=human(0xc39a7c,leader?0x7a1f1f:0x5a4a2a,false);m.position.set(x,0,z);if(leader)m.scale.setScalar(1.1);S.add(m);const o={m,hp:3,s:"idle",t:1,hit:0,ph:0,wx:0,wz:0,cd:0,dead:0,v:2.3,surv:true};Z.push(o);return o}
+function spawnRun(x,z){const o=spawnW(x,z);o.hp=2;o.v=3.4;o.s="chase";return o}
+const alive=()=>Z.filter(z=>!z.dead).length;
+const ceilLights=(arr,col)=>arr.forEach(a=>{const l=new THREE.PointLight(a[1]||col,a[2]||1,a[3]||14);l.position.set(a[0],2.9,0);S.add(l);lights.push({l,b:a[2]||1,p:Math.random()*9})});
+
+/* LEVEL 4 */
+const FP0=[[11,-1.5,14,1.5,.45],[16,-3,19,0,.45],[21,0,24,3,.45],[26,-2,29,1,.45],[31,1,34,4,.45],[36,-3,39,0,.45],[41,-1,44,2,.45],[46,-3,49,0,.45],[51,0,54,3,.45],[56,-1.5,61,1.5,.45]];
+function build4(){colliders=col4;const before=new Set(S.children);
+ plane(45,0,0,92,10,new THREE.MeshStandardMaterial({map:tex("#3d4548",1200,6,16,3),roughness:.8}),-Math.PI/2);plane(45,3.4,0,92,10,mCeil,Math.PI/2);
+ wall(0,-5,90,-5);wall(0,5,90,5);wall(0,-5,0,5);wall(90,-5,90,5);
+ water=new THREE.Mesh(new THREE.PlaneGeometry(54,10),new THREE.MeshStandardMaterial({color:0x1b4d5c,transparent:true,opacity:.78,roughness:.05,metalness:.6}));water.rotation.x=-Math.PI/2;water.position.set(35,.35,0);S.add(water);
+ FP0.forEach(f=>box((f[0]+f[2])/2,.225,(f[1]+f[3])/2,f[2]-f[0],.45,f[3]-f[1],mMetal,0));
+ box(58,.7,-4.5,1.6,1.4,.6,mMetal,1);const ps=new THREE.Mesh(new THREE.PlaneGeometry(.9,.5),new THREE.MeshBasicMaterial({color:0xff7a30}));ps.position.set(58,1.1,-4.19);S.add(ps);
+ box(84,.9,4.5,1.2,1.8,.7,mMetal,1);const ls=new THREE.Mesh(new THREE.PlaneGeometry(.8,.4),new THREE.MeshBasicMaterial({color:0x5fd1c2}));ls.position.set(84,1.3,4.14);S.add(ls);
+ box(72,.5,4.2,.4,.06,.25,new THREE.MeshBasicMaterial({color:0x7fe8ff}),0);
+ devM=human(0xc39a7c,0x3a6ea8,false);devM.position.set(66,0,1.8);S.add(devM);
+ ceilLights([[4,0xffd9a0,1],[20,0x6fb0c0,1],[34,0x6fb0c0,1],[48,0x6fb0c0,1],[60,0xffd9a0,1],[72,0xffd9a0,1],[84,0xffd9a0,1]]);S.add(new THREE.AmbientLight(0x1c2830,.9));
+ L4set=S.children.filter(o=>!before.has(o));colliders=col1}
+function reset4(){common();P=newP(2,0);FP=FP0;drained=false;ambush=false;devBit=false;devTreated=false;lockerDone=false;G.bitten=false;G.left=false;water.position.y=.35;devM.position.set(66,0,1.8);
+ [[14,2],[20,-2],[28,3],[36,-1],[44,2],[52,-2],[22,-3.5],[40,3.5]].forEach(p=>spawnW(p[0],p[1]));
+ addItems([["pipe",3,-3.5],["scrap",5,3.5],["batt",6,-3.5],["band",9,3.5],["band",64,-3.5],["band",68,3.5],["pipe",65,3.5],["scrap",70,-3.5],["batt",71,-3.5]]);
+ say("The tunnel is flooded: wading is slow and drains stamina. Use the floating platforms and find the pump panel.")}
+function tick4(dt){if(drained&&water.position.y>-.6)water.position.y-=dt*.3;
+ if(!ambush&&P.x>66){ambush=true;[[76,-2],[78,2],[80,-1],[74,3]].forEach((p,i)=>{const o=spawnS(p[0],p[1],i===0);o.s="chase"});say("Rourke: 'Hand over the case.' Survivors attack!")}
+ if(ambush&&!devBit&&!Z.some(z=>z.surv&&!z.dead)){devBit=true;say("Dev was bitten on the arm! Go to him (E) with a bandage.")}}
+function inter4(){
+ if(!drained&&near(58,-4.2,3.4)){hkCb=()=>{drained=true;say("Pumps restarted. The tunnel is draining.")};startHack();return true}
+ if(devBit&&!devTreated&&near(66,1.8,2.6)){if(P.b>0){P.b--;$("bn").textContent=P.b;devTreated=true;G.bitten=true;say("Bandage and stabilizer shot given. It slows the infection. Now hack Rourke's locker.")}else say("You need a bandage. Check the floor nearby.");return true}
+ if(near(72,4.2,2)){storyBox("Rourke's phone","DRAFT: Lead them to the junction. Take the case. Leave the medic, he will turn anyway. - R",null);return true}
+ if(devTreated&&!lockerDone&&near(84,4,3)){hkCb=()=>{lockerDone=true;G.bitten=true;say("Locker open. Component B recovered.");state="won";setTimeout(()=>storyBox("Dr. Reyes' notes","Component C, the Synthesis Key, is at the Hydro Dam generator control room. Generator valve order: 3, 1, 2.",()=>showLetter(false,4)),1500)};startHack();return true}
+ return false}
+function prompt4(){if(!drained&&near(58,-4.2,3.4))return"E: hack pump panel";if(devBit&&!devTreated&&near(66,1.8,2.6))return"E: treat Dev (uses a bandage)";if(near(72,4.2,2))return"E: read phone";if(devTreated&&!lockerDone&&near(84,4,3))return"E: hack Rourke's locker";return""}
+
+/* LEVEL 5 */
+function build5(){colliders=col5;const before=new Set(S.children);
+ plane(35,0,0,72,16,new THREE.MeshStandardMaterial({map:tex("#5a5e5a",1200,4,10,3),roughness:.95}),-Math.PI/2);plane(48,3.6,0,44,12,mCeil,Math.PI/2);
+ box(13,.6,-8,26,1.2,.3,mWall,1);box(13,.6,8,26,1.2,.3,mWall,1);box(0,.6,0,.3,1.2,16,mWall,1);
+ wall(26,-8,26,-4);wall(26,4,26,8);wall(26,-4,26,-1.5);wall(26,1.5,26,4);
+ wall(26,-4,40,-4);wall(26,4,40,4);wall(40,-6,40,-4);wall(40,4,40,6);wall(40,-6,70,-6);wall(40,6,70,6);wall(70,-6,70,6);
+ door5=mkDoor(26,3.2,col5,3);
+ const dam=box(35,12,-24,90,24,4,mWall,0);
+ [[10,5],[22,-5],[30,2]].forEach(c=>box(c[0],.7,c[1],1.8,1.4,1.4,mCrate,1));
+ vw=[];[0,1,2].forEach(k=>{const v=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.12,16),new THREE.MeshStandardMaterial({color:0xc9a64b,metalness:.7,roughness:.4}));v.rotation.x=Math.PI/2;v.position.set(50+k*5,1.2,-5.5);S.add(v);vw.push(v);label(String(k+1),50+k*5,2.3,-5.4)});
+ box(67,.5,0,1,1,1,mMetal,1);const cc=new THREE.Mesh(new THREE.SphereGeometry(.22,16,16),new THREE.MeshBasicMaterial({color:0xffd070}));cc.position.set(67,1.3,0);S.add(cc);
+ dev5=human(0xc39a7c,0x3a6ea8,false);dev5.position.set(58,0,3.5);S.add(dev5);
+ const fl=[[6,0xdfe8ff,1.6,18],[20,0xdfe8ff,1.6,18]].forEach(a=>{const l=new THREE.PointLight(a[1],a[2],a[3]);l.position.set(a[0],4,0);S.add(l)});
+ ceilLights([[33,0xcfe8dc,1],[46,0xffd9a0,1.1],[58,0xffd9a0,1.1],[66,0xffd9a0,1]]);S.add(new THREE.AmbientLight(0x2a3846,1));
+ L5set=S.children.filter(o=>!before.has(o));colliders=col1}
+function reset5(){common();P=newP(2,0);G.left=false;wave=0;waveWait=2;kitGot=false;devTreated=false;valveSeq=0;valveT=0;gateDone=false;compC=false;d5Open=false;infT=G.bitten?300:0;vw.forEach(v=>v.material.color.setHex(0xc9a64b));
+ addItems([["pipe",3,-6],["pipe",20,6],["band",8,6],["band",12,-6],["band",18,6],["scrap",10,0],["batt",15,3],["kit",34,2.5],["band",36,-2.5]]);
+ say("Hydro Dam. Hold the yard against three waves, then reach the generator."+(G.bitten?" Dev's infection is spreading: find the treatment kit.":""))}
+function tick5(dt){
+ if(wave<3&&P.x>5&&alive()===0){waveWait-=dt;if(waveWait<=0){wave++;waveWait=4;const w=[[6,0],[5,3],[6,4]][wave-1];for(let i=0;i<w[0];i++){const o=spawnW(4+Math.random()*20,(Math.random()>.5?1:-1)*6.5);o.s="chase"}for(let i=0;i<w[1];i++)spawnRun(4+Math.random()*20,(Math.random()>.5?1:-1)*6.5);say("Wave "+wave+" of 3. Hold position.")}}
+ if(wave===3&&!d5Open&&alive()===0){openD(door5);d5Open=true;say("The yard is clear and the gate is open. Find the medical bunker, then the generator.")}
+ if(G.bitten&&!kitGot&&infT>0){infT-=dt;infHud.style.display="block";infHud.textContent="Dev infection: "+Math.ceil(infT)+"s";if(infT<=0){infHud.style.display="none";G.left=true;say("Dev collapsed. The infection took hold, and he cannot follow you now.")}}
+ if(valveSeq>0&&valveSeq<3){valveT-=dt;if(valveT<=0){valveSeq=0;vw.forEach(v=>v.material.color.setHex(0xc9a64b));say("Too slow. Valve sequence reset.")}}}
+function inter5(){
+ if(!gateDone)for(let k=0;k<3;k++)if(near(50+k*5,-5,1.9)){const ord=[3,1,2];if(k+1===ord[valveSeq]){valveSeq++;valveT=60;vw[k].material.color.setHex(0x5fd1c2);say("Valve "+(k+1)+" turned.");if(valveSeq===3){gateDone=true;say("Generator online. The gate behind you is collapsing and Dev is trapped!");setTimeout(()=>choose("Dev is trapped behind the gate","Hold the gate with Dev (slower, both survive) or leave him and finish the mission (faster, Dev is left behind).","Stay and hold the gate","Leave Dev",c=>{if(c)G.left=true;say(c?"You ran for the control room. Dev is left behind. Take Component C (E).":"You held the gate until Dev slipped through. Take Component C (E).")}),700)}}else{valveSeq=0;vw.forEach(v=>v.material.color.setHex(0xc9a64b));say("Wrong valve. The sequence reset.")}return true}
+ if(gateDone&&!compC&&near(67,0,2.6)){compC=true;state="won";storyBox("Component C","Maya realizes her mother was building the antidote for someone she loved. The Synthesis Key is hers.",()=>showLetter(false,5));return true}
+ return false}
+function prompt5(){if(!gateDone)for(let k=0;k<3;k++)if(near(50+k*5,-5,1.9))return"E: turn valve "+(k+1);if(gateDone&&!compC&&near(67,0,2.6))return"E: take Component C";return""}
+
+/* LEVEL 6 */
+function spawnArch(){const m=human(0xcfc6d0,0xe6e6f2,true);m.scale.setScalar(1.3);m.position.set(52,0,0);S.add(m);boss={m,boss:true,arch:true,hp:18,max:18,s:"walk",t:3,cd:0,hit:0,ph:0,dead:0,on:false,mat:m.children[0].material};boss.mat.emissive.setHex(0x300050);Z.push(boss)}
+function archAI(z,dt){if(!z.on){if(P.x>32){z.on=true;say("The Architect: 'You are too late.'")}return}
+ const m=z.m,dx=P.x-m.position.x,dz=P.z-m.position.z,d=Math.hypot(dx,dz)||1,ph=z.hp>12?1:z.hp>6?2:3;
+ if(ph!==z.ph0){if(z.ph0)say(ph===2?"His veins glow. He calls the infected!":"The Architect tears through the room!");z.ph0=ph}
+ z.t-=dt;z.cd-=dt;z.ex=Math.max(0,(z.ex||0)-dt);m.rotation.y=Math.atan2(dx,dz);
+ z.sumT=(z.sumT===undefined?4:z.sumT)-dt;if(ph>=2&&z.sumT<=0){z.sumT=ph===3?8:12;spawnW(m.position.x+2,m.position.z+2);spawnW(m.position.x-2,m.position.z-2)}
+ if(z.s==="ground"){z.mat.emissive.setHex(0x103a70);if(z.t<=0){z.s="walk";z.t=ph===3?2.5:4;z.mat.emissive.setHex(0x300050)}}
+ else{if(d>2.4)mv(m.position,dx/d*1.8*dt,dz/d*1.8*dt,.6);else if(z.cd<=0){z.cd=1.2;hurt(16)}
+  if(z.t<=0){const a=Math.random()*6.28,r=4+Math.random()*3,nx=P.x+Math.cos(a)*r,nz=P.z+Math.sin(a)*r;if(!solid(nx,nz,.7)){blood(m.position.x,1.2,m.position.z);m.position.x=nx;m.position.z=nz;blood(nx,1.2,nz)}z.s="ground";z.t=1.6}}
+ m.position.y=0}
+function build6(){colliders=col6;const before=new Set(S.children);
+ const mLab=new THREE.MeshStandardMaterial({map:tex("#9aa6ae",700,6,16,2),roughness:.25,metalness:.2}),mLW=new THREE.MeshStandardMaterial({map:tex("#b8c2c8",500,5,6,1),roughness:.6});
+ plane(40,0,0,82,20,mLab,-Math.PI/2);plane(40,4,0,82,20,mCeil,Math.PI/2);
+ wall(0,-4,30,-4);wall(0,4,30,4);wall(0,-4,0,4);wall(30,-8,30,-1.5);wall(30,1.5,30,8);
+ wall(30,-8,64,-8);wall(30,8,64,8);wall(64,-8,64,-1.5);wall(64,1.5,64,8);wall(64,-8,80,-8);wall(64,8,80,8);wall(80,-8,80,8);
+ door6a=mkDoor(30,3.4,col6,3);door6b=mkDoor(64,3.4,col6,3);
+ [[40,-4],[40,4],[52,-4],[52,4]].forEach(c=>box(c[0],1.8,c[1],1,3.6,1,mLW,1));
+ [6,12,24].forEach(x=>[-3.3,3.3].forEach(z=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,2.6,14),new THREE.MeshStandardMaterial({color:0x4aff9a,emissive:0x1a8a4a,transparent:true,opacity:.6}));t.position.set(x,1.3,z);S.add(t)}));
+ box(20,.5,-3.5,1,1,.6,mMetal,1);const fs=new THREE.Mesh(new THREE.PlaneGeometry(.7,.45),new THREE.MeshBasicMaterial({color:0x7a8cff}));fs.position.set(20,1.25,-3.19);S.add(fs);
+ box(74,1,0,3,2,3,mMetal,1);[[0xff4a30,-1],[0x5fd1c2,0],[0xe8c36a,1]].forEach(a=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,1,12),new THREE.MeshBasicMaterial({color:a[0]}));c.position.set(74,2.5,a[1]);S.add(c)});
+ ceilLights([[6,0xdfeaff,1.1],[16,0xdfeaff,1],[26,0xff5a5a,1],[38,0xb090ff,1.4,20],[50,0xb090ff,1.4,20],[60,0xdfeaff,1.1],[72,0x9fffe9,1.4]]);S.add(new THREE.AmbientLight(0x20283a,1));
+ L6set=S.children.filter(o=>!before.has(o));colliders=col1}
+function reset6(){common();P=newP(2,0);formulaDone=false;synthDone=false;bDone=false;
+ [[8,2],[12,-2],[16,2],[20,-2],[24,2],[26,-2]].forEach(p=>spawnW(p[0],p[1]));spawnRun(14,0);spawnRun(22,0);Z.forEach(z=>{if(z.v)z.s="idle"});spawnArch();
+ addItems([["pipe",3,-3],["band",7,3],["scrap",10,3],["batt",14,-3],["band",18,-3],["band",26,3],["pipe",34,-7],["pipe",34,7],["band",38,0],["band",44,7],["scrap",48,-7],["batt",52,7]]);
+ say("The Northern Research Lab. Reach the terminal in the corridor and decrypt the formula.")}
+function tick6(dt){if(boss&&boss.dead&&!bDone){bDone=true;openD(door6b);say("The Architect falls. The synthesis room is open.")}}
+function inter6(){
+ if(!formulaDone&&near(20,-3.2,2.6)){hkCb=()=>{formulaDone=true;openD(door6a);say("Dr. Reyes' formula decrypted. The arena door opens.")};startHack();return true}
+ if(boss&&boss.dead&&!synthDone&&near(74,0,3.6)){hkCb=()=>{synthDone=true;choose("The antidote is ready","Release it to the public, or hand it to the military?","Publish it","Give it to the military",c=>{G.pub=!c;const good=!G.left&&G.pub;state="won";storyBox(good?"Good ending":"Bittersweet ending",good?"Maya releases the antidote publicly. Dev is cured. Both survive, and the city begins to recover.":"Dev sacrifices himself to finish the antidote's stabilizer process. Maya broadcasts the cure using her skills.",()=>showLetter(false,6))})};startHack();return true}
+ return false}
+function prompt6(){if(!formulaDone&&near(20,-3.2,2.6))return"E: decrypt the formula";if(boss&&boss.dead&&!synthDone&&near(74,0,3.6))return"E: start synthesis";return""}
+
+
+resize();
+</script><script>
+/* ===== Website bridge (added for the birthday site). Only active inside the site (?embed=1). The game code above is unchanged. ===== */
+(function(){
+ if(new URLSearchParams(location.search).get('embed')!=='1'){document.body.innerHTML='<p style="padding:30px;font-family:system-ui;color:#ccc">Please open this game from your birthday link.</p>';return}
+ const css=document.createElement('style');css.textContent='#start,#letter,#end,#pnote{display:none!important}';document.head.appendChild(css);
+ ['start','letter','end'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=''});
+ let R='Maya',S='Dev',RG='other',SG='other',SL=null,RL=null;
+ /* dress-up: the sender's look is applied to the companion (Dev) and the receiver's skin tone to the player's hands */
+ const SKINS=['#f6d7b8','#eec29a','#d9a273','#b98055','#8d5a3b','#5e3b27'],HAIRS=['#1c1410','#4a2e1b','#c9983a','#a8421f','#9aa0a6'],OUTS=['#c0392b','#2e86c1','#27ae60','#8e44ad','#f39c12','#2c3e50'];
+ const hx=h=>parseInt(h.slice(1),16);
+ function dress(g,look){
+  if(!g||!look||!g.userData||g.userData.dressed)return;g.userData.dressed=true;
+  const torso=g.children[0],head=g.children[1],skin=hx(SKINS[look.skin]),out=hx(OUTS[look.color]),hair=hx(HAIRS[look.hairColor]);
+  torso.material.color.setHex(out);head.material.color.setHex(skin);
+  const pants={tee:0x34507c,hoodie:0x3a3f48,formal:0x23262e}[look.outfit];
+  (g.userData.legs||[]).forEach(l=>{if(l.children[0])l.children[0].material.color.setHex(pants!==undefined?pants:skin)});
+  const add=(w,h,d,col,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:col,roughness:.9}));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
+  if(look.hair!=='none'){add(.4,.12,.4,hair,0,1.74,0);add(.05,.2,.36,hair,-.19,1.64,0);add(.05,.2,.36,hair,.19,1.64,0);add(.38,.2,.06,hair,0,1.64,-.17)}
+  if(look.hair==='long')add(.4,.55,.07,hair,0,1.42,-.16);
+  if(look.beard)add(.26,.1,.08,hair,0,1.5,.14);
+  if(look.glasses){add(.1,.07,.02,0x1c1c22,-.06,1.64,.17);add(.1,.07,.02,0x1c1c22,.06,1.64,.17);add(.04,.015,.02,0x1c1c22,0,1.65,.17)}
+  if(look.outfit==='dress')add(.62,.34,.36,out,0,.66,0);
+  if(look.outfit==='formal')add(.07,.32,.01,0x8a1f2a,0,1.1,.15);
+ }
+ const _human=window.human;window.human=function(skin,shirt,zomb){const g=_human(skin,shirt,zomb);if(!zomb&&skin===0xc39a7c&&shirt===0x3a6ea8&&SL)dress(g,SL);return g};
+ const PR={male:{s:'he',o:'him',p:'his',pp:'his',be:'is'},female:{s:'she',o:'her',p:'her',pp:'hers',be:'is'},other:{s:'they',o:'them',p:'their',pp:'theirs',be:'are'}};
+ const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+ function subst(t){const rp=PR[RG]||PR.other,sp=PR[SG]||PR.other;
+  t=t.replace(/She is sealed/g,cap(rp.s)+' '+rp.be+' sealed').replace(/believes her mother/g,'believes '+rp.p+' mother').replace(/realizes her mother/g,'realizes '+rp.p+' mother').replace(/is hers\./g,'is '+rp.pp+'.')
+   .replace(/Go to him/g,'Go to '+sp.o).replace(/and he cannot/g,'and '+sp.s+' cannot').replace(/leave him and/g,'leave '+sp.o+' and').replace(/he will turn/g,sp.s+' will turn');
+  return t.replace(/\b(Maya|Dev)\b/g,m=>m==='Maya'?R:S)}
+ const done=new WeakMap();
+ function fix(n){if(n.nodeType!==3||done.get(n)===n.data)return;const v=subst(n.data);done.set(n,v);if(v!==n.data)n.data=v}
+ function walk(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))fix(n)}
+ new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(a=>{if(a.nodeType===3)fix(a);else if(a.nodeType===1)walk(a)})})).observe(document.body,{subtree:true,childList:true,characterData:true});
+ /* the game's own letter screen is replaced: finishing a level now reports to the website, which shows the vintage envelope */
+ window.showLetter=function(p,n){try{document.exitPointerLock()}catch(e){}parent.postMessage({as:1,type:'complete',level:n||LV},location.origin)};
+ addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent)return;const d=e.data;if(!d||!d.as)return;
+  if(d.type==='init'){R=String(d.receiver||R);S=String(d.sender||S);RG=d.rg;SG=d.sg;SL=d.sl||null;RL=d.rl||null;try{if(SL&&typeof dev!=='undefined')dress(dev,SL);if(RL&&typeof hand!=='undefined'&&hand.material)hand.material.color.setHex(hx(SKINS[RL.skin]))}catch(e){console.warn(e)};}
+  if(d.type==='start'){LV=d.level;setIntro();show('intro')}});
+ parent.postMessage({as:1,type:'ready'},location.origin);
+})();
+</script>
+</body></html>

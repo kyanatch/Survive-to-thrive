@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><title>Create a Game | Survive to Thrive</title></head><body>
+<nav id="nav"></nav><main class="wrap" style="max-width:860px;padding-bottom:60px">
+<h1 id="ttl" class="fade" style="font-size:clamp(2.2rem,6vw,3.6rem)">Create Your Adventure</h1>
+<div class="tabs" aria-hidden="true"><button type="button" id="s1" class="on" tabindex="-1">1. Who is it for?</button><button type="button" id="s2" tabindex="-1">2. Characters &amp; ending</button><button type="button" id="s3" tabindex="-1">3. Six letters</button></div>
+
+<section id="step1" class="card"><h3>Sender (you)</h3><label for="sn">Your name</label><input id="sn" maxlength="40"><label for="sg">Your gender</label><select id="sg"></select>
+<h3 style="margin-top:22px">Receiver (the birthday person)</h3><label for="rn">Their name</label><input id="rn" maxlength="40"><label for="rg">Their gender</label><select id="rg"></select>
+<p style="color:var(--dim);font-size:.9rem;margin-top:12px">Names are used throughout the game. Next you'll dress up both characters.</p>
+<p class="err" id="e1" role="alert"></p><button class="btn gold" id="c1" type="button">Continue</button></section>
+
+<section id="step2" class="card" hidden>
+<h3>Dress up your characters</h3><p style="color:var(--dim);margin:0 0 12px">They appear in the game (as your friend's companion and hands) and in the ending, holding hands.</p>
+<div class="grid g2"><div class="ed" id="ed-s"></div><div class="ed" id="ed-r"></div></div>
+<h3 style="margin-top:26px">The ending</h3><p style="color:var(--dim);margin:0 0 10px">After the sixth letter, the two characters appear holding hands in the scene you choose.</p>
+<div class="scenes" id="scenes" role="radiogroup" aria-label="Ending scene"></div>
+<div id="customBox" hidden><label for="edesc">Describe your ending scene (up to 300 characters)</label><textarea id="edesc" maxlength="300" style="min-height:90px" placeholder="A snowy night in the mountains with fireflies, lanterns floating up and a campfire, just the two of us"></textarea><div class="cnt" id="edc">0 / 300</div><p style="color:var(--dim);font-size:.85rem;margin:2px 0 0">Mention the place, the time of day and anything special (stars, snow, rain, fireworks, lanterns, a boat, balloons...). The preview above shows how it will look.</p></div>
+<label for="em">Closing message (optional, up to 140 characters)</label><input id="em" maxlength="140" placeholder="We survived together. Happy Birthday!">
+<p style="color:var(--dim);font-size:.85rem;margin:4px 0 0">If you leave it empty, it says "We survived together. Happy Birthday, [their name]!"</p>
+<p class="err" id="e2" role="alert"></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="b2" type="button">Back</button><button class="btn gold" id="c2" type="button">Continue</button></div></section>
+
+<section id="step3" class="card" hidden><p style="color:var(--dim)">Write six different messages. Your friend unlocks each one after finishing the matching level, and can't see the next one early.</p><div id="letters"></div>
+<p class="err" id="e3" role="alert"></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="b3" type="button">Back</button><button class="btn gold" id="create" type="button">CREATE YOUR GAME</button></div></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="common.js"></script><script src="scenes.js"></script><script>
+const MAX=3000,D=window.drawScene,SK=D.SKIN,HC=D.HAIRC,OC=D.OUTC;
+const ph=['Tell them why you made this. What do you want them to feel as they start?','Something you admire about them, or a memory from early on.','A time they made you laugh, or a moment you were proud of them.','Something you never said out loud. How they helped you through a hard time.','What you hope for them this year and beyond.','Your final birthday message. Say everything you saved for last.'];
+const edit=new URLSearchParams(location.search).get('edit');let me=null;
+['sg','rg'].forEach(id=>{$(id).innerHTML='<option value="">Select...</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option><option value="unspecified">Prefer not to specify</option>'});
+const gOf=id=>({female:'female',male:'male'}[$(id).value]||'other');
+const looks={s:D.defaultLook('other'),r:D.defaultLook('other')},touched={s:false,r:false},edRefresh=[];
+/* ---- dress-up editors ---- */
+function mkEditor(k,root){
+ const cv=document.createElement('canvas');cv.width=200;cv.height=250;cv.className='prev';cv.setAttribute('aria-label','Character preview');
+ const title=document.createElement('h4');title.id='t-'+k;root.append(title,cv);
+ const rows=[];
+ const row=(label,items,key,kind)=>{const r=document.createElement('div');r.className='opt';const l=document.createElement('span');l.textContent=label;r.appendChild(l);const bw=document.createElement('div');bw.className='bw';
+  items.forEach(([val,txt])=>{const b=document.createElement('button');b.type='button';
+   if(kind==='sw'){b.className='sw';b.style.background=txt;b.setAttribute('aria-label',label+' '+(Number(val)+1))}else{b.className='tg';b.textContent=txt}
+   b.onclick=()=>{touched[k]=true;looks[k][key]=kind==='bool'?!looks[k][key]:val;edRefresh.forEach(f=>f())};
+   rows.push(()=>{const on=kind==='bool'?looks[k][key]:looks[k][key]===val;b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',on?'true':'false')});bw.appendChild(b)});r.appendChild(bw);root.appendChild(r)};
+ row('Skin tone',SK.map((c,i)=>[i,c]),'skin','sw');
+ row('Hair',[['short','Short'],['long','Long'],['none','None']],'hair');
+ row('Hair colour',HC.map((c,i)=>[i,c]),'hairColor','sw');
+ row('Outfit',[['tee','T-shirt'],['hoodie','Hoodie'],['formal','Formal'],['dress','Dress']],'outfit');
+ row('Outfit colour',OC.map((c,i)=>[i,c]),'color','sw');
+ row('Extras',[[1,'Glasses']],'glasses','bool');row('',[[1,'Beard']],'beard','bool');
+ edRefresh.push(()=>rows.forEach(f=>f()));return cv}
+const cvs=[[mkEditor('s',$('ed-s')),'s'],[mkEditor('r',$('ed-r')),'r']];edRefresh.forEach(f=>f());
+/* ---- ending scenes ---- */
+const SCN=[['beach','Beach sunset'],['island','Tropical island'],['countryside','Countryside'],['mountain','Mountain lake'],['custom','Describe your own']];let scene='beach';const scv=[];
+function setScene(k){scene=SCN.some(s=>s[0]===k)?k:'beach';document.querySelectorAll('.sc').forEach(l=>{const on=l.dataset.k===scene;l.classList.toggle('on',on);l.querySelector('input').checked=on});$('customBox').hidden=scene!=='custom'}
+SCN.forEach(([k,name])=>{const l=document.createElement('label');l.className='sc';l.dataset.k=k;const i=document.createElement('input');i.type='radio';i.name='scene';i.value=k;i.onchange=()=>setScene(k);const c=document.createElement('canvas');c.width=320;c.height=200;const s=document.createElement('span');s.textContent=name;l.append(i,c,s);$('scenes').appendChild(l);scv.push([c,k])});setScene('beach');
+$('edesc').oninput=()=>{$('edc').textContent=$('edesc').value.length+' / 300'};
+(function loop(now){const t=now/1000,lk={s:looks.s,r:looks.r},sg=gOf('sg'),rg=gOf('rg'),params=D.parse($('edesc').value);
+ if(!$('step2').hidden){
+  cvs.forEach(([c,k])=>{const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,250);g.addColorStop(0,'#2a3a2e');g.addColorStop(1,'#16201a');x.fillStyle=g;x.fillRect(0,0,200,250);x.fillStyle='#1e2b21';x.fillRect(0,215,200,35);D.person(x,100,232,1.9,looks[k],t)});
+  scv.forEach(([c,k])=>D(c.getContext('2d'),c.width,c.height,t,k,sg,rg,k==='custom'?params:null,lk))}
+ requestAnimationFrame(loop)})(0);
+/* ---- letters ---- */
+const L=[];for(let i=0;i<6;i++){const w=document.createElement('div');const lb=document.createElement('label');lb.htmlFor='l'+i;lb.textContent='Letter '+(i+1)+' · unlocked after Level '+(i+1);const t=document.createElement('textarea');t.id='l'+i;t.maxLength=MAX;t.placeholder=ph[i];const c=document.createElement('div');c.className='cnt';c.textContent='0 / '+MAX;t.oninput=()=>{c.textContent=t.value.length+' / '+MAX;c.className='cnt'+(t.value.length>MAX-200?' warn':'')};w.append(lb,t,c);$('letters').appendChild(w);L.push(t)}
+function step(n){[1,2,3].forEach(i=>{$('step'+i).hidden=n!==i;$('s'+i).classList.toggle('on',n===i)});scrollTo({top:0,behavior:'smooth'})}
+(async()=>{me=await requireLogin('dash');if(!me)return;$('sn').value=me.name;
+ if(edit){$('ttl').textContent='Edit Your Adventure';$('create').textContent='SAVE CHANGES';try{const g=await API.getGame(edit);$('sn').value=g.senderName;$('sg').value=g.senderGender;$('rn').value=g.receiverName;$('rg').value=g.receiverGender;
+  looks.s=D.sanitizeLook(g.senderLook,g.senderGender);looks.r=D.sanitizeLook(g.receiverLook,g.receiverGender);touched.s=touched.r=true;edRefresh.forEach(f=>f());
+  setScene(g.endingScene||'beach');$('em').value=g.endingMessage||'';$('edesc').value=g.endingDescription||'';$('edesc').oninput();g.letters.forEach((t,i)=>{L[i].value=t;L[i].oninput()})}catch(e){toast(e.message);setTimeout(()=>{location.href='dashboard.html'},1500)}}})();
+$('c1').onclick=()=>{$('e1').textContent='';if(!$('sn').value.trim())return $('e1').textContent='Please enter your name.';if(!$('sg').value)return $('e1').textContent='Please choose your gender.';if(!$('rn').value.trim())return $('e1').textContent="Please enter the receiver's name.";if(!$('rg').value)return $('e1').textContent="Please choose the receiver's gender.";
+ if(!touched.s)looks.s=D.defaultLook(gOf('sg'));if(!touched.r)looks.r=D.defaultLook(gOf('rg'));edRefresh.forEach(f=>f());
+ $('t-s').textContent='You ('+$('sn').value.trim()+')';$('t-r').textContent=$('rn').value.trim();step(2)};
+$('b2').onclick=()=>step(1);
+$('c2').onclick=()=>{$('e2').textContent='';if(scene==='custom'&&$('edesc').value.trim().length<3)return $('e2').textContent='Please describe your ending, or pick one of the scenes.';step(3)};
+$('b3').onclick=()=>step(2);
+$('create').onclick=async()=>{$('e3').textContent='';for(let i=0;i<6;i++)if(!L[i].value.trim()){L[i].focus();return $('e3').textContent='Letter '+(i+1)+' is empty. All six letters are needed.'}
+ const b=$('create');b.disabled=true;const t=b.textContent;b.innerHTML='<span class="spin"></span>';
+ try{const body={senderName:$('sn').value,senderGender:$('sg').value,receiverName:$('rn').value,receiverGender:$('rg').value,letters:L.map(x=>x.value),endingScene:scene,endingMessage:$('em').value,endingDescription:scene==='custom'?$('edesc').value:'',senderLook:looks.s,receiverLook:looks.r};
+  const r=edit?await API.updateGame(edit,body):await API.createGame(body);location.href='created.html?id='+encodeURIComponent(r.id)+(edit?'&edited=1':'')}
+ catch(e){$('e3').textContent=e.message;b.disabled=false;b.textContent=t}};
+</script></body></html>
