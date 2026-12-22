@@ -142,18 +142,19 @@ function human(skin,shirt,zomb){const g=new THREE.Group();const sm=new THREE.Mes
 const dev=human(0xc39a7c,0x3a6ea8,false);dev.position.set(32.4,0,0);dev.rotation.y=-Math.PI/2;S.add(dev);
 const devL=new THREE.PointLight(0x6fa0e0,.3,4);devL.position.set(32,2,0);S.add(devL);
 // state
-let P,Z=[],items=[],keys={},yaw=0,pitch=0,locked=false,noLock=false,hk=null,hackOn=false,state="play",started=0,swing=0,swingHit=false,parts=[],doorOpen=false,t0=0,clueOpen=false;
+var graceT=0;let P,Z=[],items=[],keys={},yaw=0,pitch=0,locked=false,noLock=false,hk=null,hackOn=false,state="play",started=0,swing=0,swingHit=false,parts=[],doorOpen=false,t0=0,clueOpen=false;
 const clock=new THREE.Clock();
 function say(t){$("msg").textContent=t}
 function reset(){
- if(LV===2&&!built2)build2();if(LV===3&&!built3)build3();if(LV>=4&&!B[LV]){B[LV]=1;[0,0,0,build4,build5,build6][LV-1]()}setVis(LV);colliders=[col1,col2,col3,col4,col5,col6][LV-1];plat=LV===2?PLAT:null;Z.forEach(z=>S.remove(z.m));items.forEach(i=>S.remove(i.m));Z=[];items=[];jam=null;night=false;$("dead").querySelector("h2").textContent="You were overrun";if(LV===2){reset2();return}if(LV>=3){[0,0,reset3,reset4,reset5,reset6][LV-1]();return}
+ Object.keys(keys).forEach(k=>keys[k]=0);swing=0;swingHit=false;graceT=4;if(LV<4)FP=[];
+ if(LV===2&&!built2)build2();if(LV===3&&!built3)build3();if(LV>=4&&!B[LV]){B[LV]=1;[0,0,0,build4,build5,build6][LV-1]()}setVis(LV);colliders=[col1,col2,col3,col4,col5,col6][LV-1];plat=LV===2?PLAT:null;Z.forEach(z=>S.remove(z.m));items.forEach(i=>{S.remove(i.m);if(i.bm)S.remove(i.bm)});Z=[];items=[];jam=null;night=false;$("dead").querySelector("h2").textContent="You were overrun";if(LV===2){reset2();return}if(LV>=3){[0,0,reset3,reset4,reset5,reset6][LV-1]();return}
  P={y:0,vy:0,sc:0,bt:0,jm:0,x:-9,z:0,hp:100,st:100,du:100,hasPipe:false,b:0,bob:0,cd:0};doorOpen=false;door.position.y=1.5;colliders[colliders.indexOf(doorCol)]=doorCol;if(!colliders.includes(doorCol))colliders.push(doorCol);
  yaw=-Math.PI/2*-1;yaw=-Math.PI/2;pitch=0;state="play";hackOn=false;hk=null;clueOpen=false;arm.visible=false;
- [[8,.8],[13,-.6],[19,.6],[22,-.8],[27,0]].forEach(p=>{const m=human(0x7d9468,0x4a3a3a,true);m.position.set(p[0],0,p[1]);S.add(m);Z.push({m,hp:3,s:"idle",t:Math.random()*3,hit:0,ph:Math.random()*9,wx:0,wz:0,cd:0,dead:0})});
+ [[8,.8],[13,-.6],[19,.6],[22,-.8],[27,0]].forEach(p=>{const m=human(0x7d9468,0x4a3a3a,true);m.position.set(p[0],0,p[1]);S.add(m);Z.push({m,hp:2,s:"idle",t:Math.random()*3,hit:0,ph:Math.random()*9,wx:0,wz:0,cd:0,dead:0})});
  const it=(k,x,z,m,label)=>{m.position.set(x,.35,z);S.add(m);items.push({k,x,z,m,label})};
  const pm=()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.9,8),new THREE.MeshStandardMaterial({color:0xa0a4a8,metalness:.8,roughness:.4,emissive:0x222a30}));m.rotation.z=Math.PI/2;return m};
  const bm=()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.3,.12,.2),new THREE.MeshStandardMaterial({color:0xf0ece0,emissive:0x303030}));const c=new THREE.Mesh(new THREE.BoxGeometry(.1,.125,.06),new THREE.MeshBasicMaterial({color:0xc02818}));m.add(c);return m};
- it("pipe",-10,-3.2,pm(),"pick up pipe");it("pipe",5,3.4,pm(),"pick up pipe");it("band",-4,-4,bm(),"take bandage");it("band",15,0,bm(),"take bandage");
+ it("pipe",-10,-3.2,pm(),"pick up pipe");it("pipe",5,3.4,pm(),"pick up pipe");it("pipe",21,-3.2,pm(),"pick up pipe");it("band",-4,-4,bm(),"take bandage");it("band",15,0,bm(),"take bandage");
  $("bn").textContent=0;["hack","clue","dead"].forEach(i=>$(i).classList.remove("on"));
  say("You are sealed in. Find the pipe, read the terminal, then hack the door (E).");
 }
@@ -165,15 +166,16 @@ addEventListener("keydown",e=>{const k=e.key.toLowerCase();keys[k]=1;if(["arrowu
  if(k==="g"&&P.jm>0){P.jm--;const[fx,fz]=dirv();jam={x:P.x+fx*9,z:P.z+fz*9,t:10};say("Jammer thrown. The infected are drawn to it for 10 seconds.")}
  if(k==="e")use();if(k==="h"&&P.b>0&&P.hp<100){P.b--;P.hp=Math.min(100,P.hp+35);$("bn").textContent=P.b}});
 addEventListener("keyup",e=>keys[e.key.toLowerCase()]=0);
+const clearKeys=()=>Object.keys(keys).forEach(k=>keys[k]=0);addEventListener("blur",clearKeys);document.addEventListener("visibilitychange",clearKeys);cv.addEventListener("blur",()=>{if(!document.hasFocus())clearKeys()});
 document.addEventListener("pointerlockchange",()=>locked=document.pointerLockElement===cv);
 document.addEventListener("mousemove",e=>{if(locked){yaw-=e.movementX*.0024;pitch=Math.max(-1.3,Math.min(1.3,pitch-e.movementY*.0024))}});
 cv.addEventListener("mousedown",()=>{if(state!=="play"||hackOn||clueOpen)return;
  if(!locked&&!noLock){try{cv.requestPointerLock();setTimeout(()=>{if(!locked)noLock=true},400)}catch(e){noLock=true}return}
  attack()});
-function attack(){if(!P.hasPipe){say("You have no weapon. Find a pipe.");return}if(swing>0)return;swing=.45;swingHit=false;P.du=Math.max(0,P.du-8);P.st=Math.max(0,P.st-8)}
+function attack(){if(!P.hasPipe){say("You have no weapon. Find a pipe: look for the glowing light beam.");return}if(swing>0)return;swing=.45;swingHit=false;P.du=Math.max(0,P.du-2.5);P.st=Math.max(0,P.st-6)}
 function dirv(){return[-Math.sin(yaw),-Math.cos(yaw)]}
 function hitCheck(){const[fx,fz]=dirv();for(const z of Z){if(z.dead)continue;const dx=z.m.position.x-P.x,dz=z.m.position.z-P.z,d=Math.hypot(dx,dz);
- if(d<2.3&&(dx*fx+dz*fz)/d>.55){z.hp-=(z.boss&&z.ex>0?2:1);z.hit=.25;if(!z.boss)z.s="chase";const k=1/d;mv({get x(){return z.m.position.x},set x(v){z.m.position.x=v},get z(){return z.m.position.z},set z(v){z.m.position.z=v}},dx*k*.9,dz*k*.9,.35);blood(z.m.position.x,1.3,z.m.position.z);
+ if(d<2.6&&(dx*fx+dz*fz)/d>.4){z.hp-=(z.boss&&z.ex>0?2:1);z.hit=.25;if(!z.boss)z.s="chase";const k=1/d;mv({get x(){return z.m.position.x},set x(v){z.m.position.x=v},get z(){return z.m.position.z},set z(v){z.m.position.z=v}},dx*k*.9,dz*k*.9,.35);blood(z.m.position.x,1.3,z.m.position.z);
   if(z.hp<=0){z.dead=1;z.s="dead"}}}
  if(P.du<=0){P.hasPipe=false;arm.visible=false;say("Your pipe broke. Find another.")}}
 function blood(x,y,z){for(let i=0;i<10;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.03,5,5),new THREE.MeshBasicMaterial({color:0x8a0f08}));m.position.set(x,y,z);S.add(m);parts.push({m,vx:(Math.random()-.5)*3,vy:Math.random()*2.5,vz:(Math.random()-.5)*3,l:.7})}}
@@ -181,7 +183,7 @@ function near(x,z,d){return Math.hypot(P.x-x,P.z-z)<d}
 function use(){
  if(LV===2&&near(63,0,2.6)){startWire();return}
  if(LV===3&&inter3())return;if(LV>=4&&[0,0,0,inter4,inter5,inter6][LV-1]())return;
- for(let i=0;i<items.length;i++){const it=items[i];if(near(it.x,it.z,1.8)){S.remove(it.m);items.splice(i,1);
+ for(let i=0;i<items.length;i++){const it=items[i];if(near(it.x,it.z,1.8)){S.remove(it.m);if(it.bm)S.remove(it.bm);items.splice(i,1);
   if(it.k==="pipe"){P.hasPipe=true;P.du=100;arm.visible=true;say("Picked up a pipe. Click to swing.")}else if(it.k==="kit"){kitGot=true;devTreated=true;infHud.style.display="none";say("Treatment kit found. Dev's infection is stabilised.")}else if(it.k==="key"){P.key=1;say("Security keycard taken. The vault is at the end of the ICU.")}else if(it.k==="scrap"){P.sc++;say("Scrap. Press F to craft a jammer (scrap + battery).")}else if(it.k==="batt"){P.bt++;say("Battery. Press F to craft a jammer (scrap + battery).")}else{P.b++;$("bn").textContent=P.b;say("Bandage taken. Press H to heal.")}return}}
  if(near(-6,-4.6,2)){clueOpen=true;$("clue").classList.add("on");try{document.exitPointerLock()}catch(e){}return}
  if(!doorOpen&&near(-2,0,2.6)){startHack()}}
@@ -199,7 +201,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta
  if(hk){hk.t-=dt;$("tm").textContent=Math.ceil(hk.t)+"s";if(hk.t<=0)endHack(false)}
  lights.forEach(o=>{o.l.intensity=o.b*(.75+.25*Math.sin(t*9+o.p)*Math.sin(t*3.1+o.p)+(Math.random()>.985?-.5:0))});
  if(doorOpen)door.position.y=Math.min(4.6,door.position.y+dt*2.5);
- items.forEach(i=>{i.m.rotation.y+=dt;i.m.position.y=.4+Math.sin(t*2+i.x)*.05});
+ items.forEach(i=>{i.m.rotation.y+=dt;i.m.position.y=(i.y0||.4)+Math.sin(t*2+i.x)*.05;if(i.k==="pipe"){if(!i.bm){const b=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,3.2,10,1,true),new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.3,depthWrite:false,fog:false,side:THREE.DoubleSide}));S.add(b);i.bm=b}i.bm.position.set(i.x,(i.y0||.4)+1.5,i.z);i.bm.material.opacity=(.24+.1*Math.sin(t*3))*Math.min(1,Math.hypot(P.x-i.x,P.z-i.z)/5)}});
  exitDoor.material.color.setScalar(.7+.3*Math.sin(t*3));
  parts=parts.filter(p=>{p.l-=dt;p.vy-=9*dt;p.m.position.x+=p.vx*dt;p.m.position.y=Math.max(.02,p.m.position.y+p.vy*dt);p.m.position.z+=p.vz*dt;if(p.l<=0){S.remove(p.m);return false}return true});
  if(LV===3){if(d1o)door3a.position.y=Math.min(4.6,door3a.position.y+dt*2.5);if(d2o)door3b.position.y=Math.min(4.8,door3b.position.y+dt*2);if(boss&&boss.dead&&!bossDone){bossDone=true;say("The Surgeon falls. Take Component A from the pedestal (E).")}}
@@ -215,17 +217,18 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta
  if(LV===2&&state==="play"&&!hackOn&&!clueOpen&&!pr&&near(63,0,2.6))pr="E: repair relay";if(LV===3&&state==="play"&&!hackOn&&!clueOpen&&!pr)pr=prompt3();if(LV>=4&&state==="play"&&!hackOn&&!clueOpen&&!pr)pr=[0,0,0,prompt4,prompt5,prompt6][LV-1]();$("prompt").textContent=pr;
  R.render(S,cam)}
 function update(dt,t){
- const sprint=keys.shift&&P.st>0,crouch=keys.c;
+ graceT=Math.max(0,graceT-dt);const sprint=keys.shift&&P.st>0,crouch=keys.c;
  if(keys.arrowleft)yaw+=1.9*dt;if(keys.arrowright)yaw-=1.9*dt;if(keys.arrowup)pitch=Math.min(1.3,pitch+1.4*dt);if(keys.arrowdown)pitch=Math.max(-1.3,pitch-1.4*dt);
  const f=(keys.w?1:0)-(keys.s?1:0),r=(keys.d?1:0)-(keys.a?1:0),l=Math.hypot(f,r)||1,sp=(crouch?1.5:sprint?6.2:3.6)*(wetNow()?.5:1);
  const[fx,fz]=dirv(),rx=-fz,rz=fx;
  if(f||r){mv(P,(fx*f+rx*r)/l*sp*dt,(fz*f+rz*r)/l*sp*dt,.4);P.bob+=dt*(sprint?11:7)}
+ if(solid(P.x,P.z,.4)){if(P.fx!==undefined){P.x=P.fx;P.z=P.fz}}else{P.fx=P.x;P.fz=P.z}
  if(sprint&&(f||r))P.st=Math.max(0,P.st-24*dt);else P.st=Math.min(100,P.st+(f||r?10:22)*dt);
  const gy=groundY(P.x,P.z),onG=!plat||onPlat(P.x,P.z);if(wetNow())P.st=Math.max(0,P.st-6*dt);
  if(keys[" "]&&P.y<=gy&&P.vy===0&&P.st>8){P.vy=6.4;P.st-=8}
  P.vy-=18*dt;P.y+=P.vy*dt;if(P.y<=gy&&P.y>gy-.6&&onG&&P.vy<=0){P.y=gy;P.vy=0}
  if(P.y<-8){P.hp=0;$("dead").querySelector("h2").textContent="You fell"}
- const sight=crouch?5:12,noise=sprint&&(f||r)?16:0;
+ const sight=crouch?4:9,noise=sprint&&(f||r)?11:0;
  for(const z of Z){const m=z.m,u=m.userData;
   if(z.boss&&!z.dead){(z.arch?archAI:bossAI)(z,dt);continue}
   if(z.dead){m.rotation.x=Math.max(-1.45,m.rotation.x-dt*4);m.position.y=Math.max(.0,m.position.y-dt*.2);continue}
@@ -233,12 +236,12 @@ function update(dt,t){
   let tx=P.x,tz=P.z;if(jam&&jam.t>0&&Math.hypot(jam.x-m.position.x,jam.z-m.position.z)<14){tx=jam.x;tz=jam.z}
   const dx=tx-m.position.x,dz=tz-m.position.z,d=Math.hypot(dx,dz);
   const same=doorOpen||(P.x<-2)===(m.position.x<-2);
-  if(same&&(d<sight||d<noise||tx!==P.x)&&z.s!=="attack"&&z.hit<=0)z.s="chase";
+  if(same&&(d<sight||d<noise||tx!==P.x)&&z.s!=="attack"&&z.hit<=0&&graceT<=0)z.s="chase";
   let spd=0,face=Math.atan2(dx,dz);
   if(z.s==="idle"){z.t-=dt;if(z.t<0){z.s="wander";z.t=2.5;z.wx=Math.random()*2-1;z.wz=Math.random()*2-1}}
   else if(z.s==="wander"){spd=.5;face=Math.atan2(z.wx,z.wz);mv(m.position,z.wx*.5*dt,z.wz*.5*dt,.35);z.t-=dt;if(z.t<0){z.s="idle";z.t=2}}
-  else if(z.s==="chase"){const v=z.v||1.5;spd=v;mv(m.position,dx/d*v*dt,dz/d*v*dt,.35);if(d<1.15)z.s="attack";if(d>sight*2.2&&!noise)z.s="idle"}
-  else if(z.s==="attack"){spd=.2;if(z.cd<=0){z.cd=1;if(Math.hypot(P.x-m.position.x,P.z-m.position.z)<1.5){P.hp-=12;$("flash").style.opacity=.55;setTimeout(()=>$("flash").style.opacity=0,200)}}if(d>1.6)z.s="chase"}
+  else if(z.s==="chase"){const v=z.v||1.15;spd=v;mv(m.position,dx/d*v*dt,dz/d*v*dt,.35);if(d<1.15)z.s="attack";if(d>sight*2.2&&!noise)z.s="idle"}
+  else if(z.s==="attack"){spd=.2;if(z.cd<=0){z.cd=1.4;if(graceT<=0&&Math.hypot(P.x-m.position.x,P.z-m.position.z)<1.5){P.hp-=8;$("flash").style.opacity=.55;setTimeout(()=>$("flash").style.opacity=0,200)}}if(d>1.6)z.s="chase"}
   m.rotation.y=face;z.ph+=dt*spd*5;u.legs[0].rotation.x=Math.sin(z.ph)*.6;u.legs[1].rotation.x=-Math.sin(z.ph)*.6;u.arms[0].rotation.x=-1.4+Math.sin(z.ph*.5)*.15;u.arms[1].rotation.x=-1.4-Math.sin(z.ph*.5)*.15;m.position.y=z.hit>0?.04:0;if(plat&&!onPlat(m.position.x,m.position.z)){m.position.x=z.ox;m.position.z=z.oz}}
  if(P.hp<=0){state="dead";$("dead").classList.add("on");try{document.exitPointerLock()}catch(e){}}
  if(LV===1&&doorOpen&&P.x>31.2){state="won";showLetter(false,1)}
@@ -269,13 +272,13 @@ function build2(){built2=true;colliders=col2;const before=new Set(S.children);
  L2set=S.children.filter(o=>!before.has(o));colliders=col1}
 function reset2(){
  P={y:0,vy:0,sc:0,bt:0,jm:0,x:2,z:0,hp:100,st:100,du:100,hasPipe:false,b:0,bob:0,cd:0};doorOpen=true;yaw=-Math.PI/2;pitch=0;state="play";hackOn=false;hk=null;clueOpen=false;arm.visible=false;
- const wk=(x,z)=>{const m=human(0x7d9468,0x3a4a5a,true);m.position.set(x,0,z);S.add(m);Z.push({m,hp:3,s:"idle",t:Math.random()*3,hit:0,ph:Math.random()*9,wx:0,wz:0,cd:0,dead:0})};
+ const wk=(x,z)=>{const m=human(0x7d9468,0x3a4a5a,true);m.position.set(x,0,z);S.add(m);Z.push({m,hp:2,s:"idle",t:Math.random()*3,hit:0,ph:Math.random()*9,wx:0,wz:0,cd:0,dead:0})};
  wk(11,1.5);wk(16,-2);wk(28,0);
  const gm=(c,w,h,d)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.35}));
- [["pipe",4,-3,gm(0xa0a4a8,.9,.07,.07),"pick up pipe"],["scrap",8,3,gm(0xb0703a,.25,.2,.25),"pick up scrap"],["batt",13,-3,gm(0x4ac05a,.1,.25,.1),"pick up battery"],["band",25,3,gm(0xf0ece0,.3,.12,.2),"take bandage"],["scrap",30,-3,gm(0xb0703a,.25,.2,.25),"pick up scrap"],["batt",33,3,gm(0x4ac05a,.1,.25,.1),"pick up battery"],["band",44,2,gm(0xf0ece0,.3,.12,.2),"take bandage"],["pipe",50,-3,gm(0xa0a4a8,.9,.07,.07),"pick up pipe"]].forEach(a=>{a[3].position.set(a[1],.4,a[2]);S.add(a[3]);items.push({k:a[0],x:a[1],z:a[2],m:a[3],label:a[4]})});
+ [["pipe",4,-3,gm(0xa0a4a8,.9,.07,.07),"pick up pipe"],["scrap",8,3,gm(0xb0703a,.25,.2,.25),"pick up scrap"],["batt",13,-3,gm(0x4ac05a,.1,.25,.1),"pick up battery"],["band",25,3,gm(0xf0ece0,.3,.12,.2),"take bandage"],["scrap",30,-3,gm(0xb0703a,.25,.2,.25),"pick up scrap"],["batt",33,3,gm(0x4ac05a,.1,.25,.1),"pick up battery"],["band",44,2,gm(0xf0ece0,.3,.12,.2),"take bandage"],["pipe",50,-3,gm(0xa0a4a8,.9,.07,.07),"pick up pipe"],["pipe",24,-3.4,gm(0xa0a4a8,.9,.07,.07),"pick up pipe"],["pipe",40,3,gm(0xa0a4a8,.9,.07,.07),"pick up pipe"],["pipe",60,-3.4,gm(0xa0a4a8,.9,.07,.07),"pick up pipe"]].forEach(a=>{a[3].position.set(a[1],.4,a[2]);S.add(a[3]);items.push({k:a[0],x:a[1],z:a[2],m:a[3],label:a[4]})});
  $("bn").textContent=0;["hack","clue","dead","wire"].forEach(i=>$(i).classList.remove("on"));
  say("Rooftops of Sector Four. Hold Shift and press Space to jump the gaps. Collect scrap and batteries.")}
-function spawnRunners(){[[44,-2],[48,2],[52,0]].forEach(p=>{const m=human(0x9a7a68,0x6a1f1f,true);m.position.set(p[0],0,p[1]);S.add(m);Z.push({m,hp:2,v:3.4,s:"chase",t:0,hit:0,ph:Math.random()*9,wx:0,wz:0,cd:0,dead:0})})}
+function spawnRunners(){[[44,-2],[48,2],[52,0]].forEach(p=>{const m=human(0x9a7a68,0x6a1f1f,true);m.position.set(p[0],0,p[1]);S.add(m);Z.push({m,hp:2,v:2.3,s:"chase",t:0,hit:0,ph:Math.random()*9,wx:0,wz:0,cd:0,dead:0})})}
 const wd=document.createElement("div");wd.className="ov";wd.id="wire";wd.innerHTML='<h2>Relay control box</h2><p class="note">Pick a wire, then the port with the same letter and colour.</p><div style="display:flex;gap:70px;margin:16px 0"><div id="wa" style="display:flex;flex-direction:column;gap:10px"></div><div id="wb" style="display:flex;flex-direction:column;gap:10px"></div></div><button class="ghost" id="wx">Close</button>';$("gwrap").appendChild(wd);
 let wsel=null,wdone=0;
 $("wx").onclick=()=>{wd.classList.remove("on");hackOn=false;cv.focus()};
@@ -290,17 +293,17 @@ var boss=null,bossDone=false,d1o=false,d2o=false,gotA=false,hkCb=null;
 let door3a,door3b;const doorC1=[21.8,-1.3,22.2,1.3],doorC2=[49.8,-1.3,50.2,1.3];
 const bb=document.createElement("div");bb.style.cssText="position:absolute;top:44px;left:25%;right:25%;height:8px;background:rgba(255,255,255,.12);display:none";bb.innerHTML='<i style="display:block;height:100%;width:100%;background:#d4513b"></i>';$("gwrap").appendChild(bb);
 function hurt(n){P.hp-=n;$("flash").style.opacity=.55;setTimeout(()=>$("flash").style.opacity=0,200)}
-function spawnW(x,z){const m=human(0x7d9468,0x3a4a5a,true);m.position.set(x,0,z);S.add(m);const o={m,hp:3,s:"idle",t:Math.random()*3,hit:0,ph:Math.random()*9,wx:0,wz:0,cd:0,dead:0};Z.push(o);return o}
+function spawnW(x,z){const m=human(0x7d9468,0x3a4a5a,true);m.position.set(x,0,z);S.add(m);const o={m,hp:2,s:"idle",t:Math.random()*3,hit:0,ph:Math.random()*9,wx:0,wz:0,cd:0,dead:0};Z.push(o);return o}
 function spawnBoss(){const m=human(0xbfb5a8,0x4f7a6a,true);m.scale.setScalar(1.45);m.position.set(62,0,0);const saw=new THREE.Mesh(new THREE.BoxGeometry(.08,.5,1),mMetal);saw.position.set(.45,1.1,.6);m.add(saw);S.add(m);boss={m,boss:true,hp:14,s:"walk",t:2.5,cd:0,hit:0,ph:0,dead:0,mat:m.children[0].material};Z.push(boss)}
 function bossAI(z,dt){const m=z.m,u=m.userData,dx=P.x-m.position.x,dz=P.z-m.position.z,d=Math.hypot(dx,dz)||1,ph=z.hp>9?1:z.hp>4?2:3;
  if(ph!==z.ph0){if(z.ph0)say(ph===2?"The Surgeon is enraged.":"He is calling the infected!");z.ph0=ph}
  z.cd-=dt;z.t-=dt;z.ex=Math.max(0,(z.ex||0)-dt);z.ph+=dt*4;u.legs[0].rotation.x=Math.sin(z.ph)*.5;u.legs[1].rotation.x=-Math.sin(z.ph)*.5;
- if(ph===3){z.sumT=(z.sumT===undefined?3:z.sumT)-dt;if(z.sumT<=0){z.sumT=14;spawnW(m.position.x+2,m.position.z+2);spawnW(m.position.x-2,m.position.z-2)}}
- const sp=ph===1?2.1:ph===2?3.1:3.4;
+ if(ph===3){z.sumT=(z.sumT===undefined?3:z.sumT)-dt;if(z.sumT<=0){z.sumT=20;spawnW(m.position.x+2,m.position.z+2);spawnW(m.position.x-2,m.position.z-2)}}
+ const sp=ph===1?1.5:ph===2?2.1:2.5;
  if(z.s==="tele"){m.rotation.y=Math.atan2(dx,dz);z.mat.emissive.setHex(0xaa1010);if(z.t<=0){z.s="charge";z.t=1;z.cx=dx/d;z.cz=dz/d;z.mat.emissive.setHex(0)}}
- else if(z.s==="charge"){const v=ph===1?9:11;mv(m.position,z.cx*v*dt,z.cz*v*dt,.6);if(Math.hypot(P.x-m.position.x,P.z-m.position.z)<1.6&&z.cd<=0){z.cd=1;hurt(30)}if(z.t<=0){z.s="stun";z.t=1.8;z.ex=1.8;z.mat.emissive.setHex(0x103a70)}}
+ else if(z.s==="charge"){const v=ph===1?6:7.5;mv(m.position,z.cx*v*dt,z.cz*v*dt,.6);if(Math.hypot(P.x-m.position.x,P.z-m.position.z)<1.6&&z.cd<=0){z.cd=1;hurt(20)}if(z.t<=0){z.s="stun";z.t=2.6;z.ex=2.6;z.mat.emissive.setHex(0x103a70)}}
  else if(z.s==="stun"){if(z.t<=0){z.s="walk";z.t=2.2;z.mat.emissive.setHex(0)}}
- else{m.rotation.y=Math.atan2(dx,dz);if(d>2.2)mv(m.position,dx/d*sp*dt,dz/d*sp*dt,.6);else if(z.cd<=0){z.cd=1.1;hurt(14)}if(z.t<=0&&d>3.5){z.s="tele";z.t=.9}else if(z.t<=0)z.t=.8}
+ else{m.rotation.y=Math.atan2(dx,dz);if(d>2.2)mv(m.position,dx/d*sp*dt,dz/d*sp*dt,.6);else if(z.cd<=0){z.cd=1.1;hurt(10)}if(z.t<=0&&d>3.5){z.s="tele";z.t=1.3}else if(z.t<=0)z.t=.8}
  m.position.y=0}
 function build3(){built3=true;colliders=col3;const before=new Set(S.children);
  const mTile=new THREE.MeshStandardMaterial({map:tex("#8a9696",900,8,18,4),roughness:.35,metalness:.1}),mBed=new THREE.MeshStandardMaterial({color:0xd8dcd8,roughness:.8});
@@ -323,12 +326,12 @@ function build3(){built3=true;colliders=col3;const before=new Set(S.children);
 function reset3(){
  P={y:0,vy:0,sc:0,bt:0,jm:0,key:0,x:2,z:0,hp:100,st:100,du:100,hasPipe:false,b:0,bob:0,cd:0};doorOpen=true;d1o=d2o=gotA=bossDone=false;boss=null;door3a.position.y=1.5;door3b.position.y=1.6;
  [doorC1,doorC2].forEach(c=>{if(!col3.includes(c))col3.push(c)});yaw=-Math.PI/2;pitch=0;state="play";hackOn=false;hk=null;hkCb=null;clueOpen=false;arm.visible=false;
- [[6,2],[9,-2],[13,3],[16,-3],[19,0],[20,3],[38,2],[42,-2],[47,1]].forEach(p=>spawnW(p[0],p[1]));
+ [[13,2],[16,-1.5],[18,3],[20.5,-1],[38,2],[42,-2],[47,1]].forEach(p=>spawnW(p[0],p[1]));
  const gm=(c,w,h,d)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.35}));
  const pp=()=>gm(0xa0a4a8,.9,.07,.07),bd=()=>gm(0xf0ece0,.3,.12,.2),sr=()=>gm(0xb0703a,.25,.2,.25),bt=()=>gm(0x4ac05a,.1,.25,.1);
- [["pipe",3,-3.5,pp(),"pick up pipe"],["band",8,3.5,bd(),"take bandage"],["scrap",12,3,sr(),"pick up scrap"],["band",18,-3.5,bd(),"take bandage"],["batt",30,3,bt(),"pick up battery"],["pipe",38,-3.5,pp(),"pick up pipe"],["key",44,3.2,gm(0x7fffe9,.2,.03,.3),"take keycard"],["band",47,-3.5,bd(),"take bandage"],["pipe",53,-7,pp(),"pick up pipe"],["pipe",53,7,pp(),"pick up pipe"],["band",56,8,bd(),"take bandage"],["scrap",55,-8,sr(),"pick up scrap"],["batt",57,8,bt(),"pick up battery"]].forEach(a=>{a[3].position.set(a[1],.4,a[2]);S.add(a[3]);items.push({k:a[0],x:a[1],z:a[2],m:a[3],label:a[4]})});
+ [["pipe",4.5,1.5,pp(),"pick up pipe"],["pipe",3,-3.5,pp(),"pick up pipe"],["pipe",31,2.4,pp(),"pick up pipe"],["pipe",46,-1.5,pp(),"pick up pipe"],["band",8,3.5,bd(),"take bandage"],["scrap",12,3,sr(),"pick up scrap"],["band",18,-3.5,bd(),"take bandage"],["batt",30,3,bt(),"pick up battery"],["pipe",38,-3.5,pp(),"pick up pipe"],["key",44,3.2,gm(0x7fffe9,.2,.03,.3),"take keycard"],["band",47,-3.5,bd(),"take bandage"],["pipe",53,-7,pp(),"pick up pipe"],["pipe",53,7,pp(),"pick up pipe"],["band",56,8,bd(),"take bandage"],["scrap",55,-8,sr(),"pick up scrap"],["batt",57,8,bt(),"pick up battery"]].forEach(a=>{a[3].position.set(a[1],.4,a[2]);S.add(a[3]);items.push({k:a[0],x:a[1],z:a[2],m:a[3],label:a[4]})});
  $("bn").textContent=0;["hack","clue","dead","wire"].forEach(i=>$(i).classList.remove("on"));
- say("St. Clara Hospital. Find a pipe. Stay quiet or fight your way down the ward.")}
+ say("St. Clara Hospital. Grab the pipe just ahead (glowing beam), then fight or sneak down the ward.")}
 function inter3(){
  if(!d1o&&near(22,0,2.8)){hkCb=()=>{d1o=true;col3.splice(col3.indexOf(doorC1),1);say("Records room unlocked. Check the terminal for a patient file.")};startHack();return true}
  if(near(28,-4,2.4)){clueOpen=true;$("clue").querySelector("h2").textContent="Patient file";$("ct").textContent="PATIENT FILE 0412. Staff sample drop, E. Reyes. Archive password hint: the ward where the first sample was signed in. Component A (Catalyst) is sealed in the surgical vault. Vault access: security keycard, last seen in the ICU.";$("clue").classList.add("on");try{document.exitPointerLock()}catch(e){}return true}
@@ -355,9 +358,9 @@ function common(){doorOpen=true;yaw=-Math.PI/2;pitch=0;state="play";hackOn=false
 const gmk=(c,w,h,d,e)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,emissive:e===undefined?c:e,emissiveIntensity:.35}));
 const IM={pipe:()=>gmk(0xa0a4a8,.9,.07,.07),band:()=>gmk(0xf0ece0,.3,.12,.2),scrap:()=>gmk(0xb0703a,.25,.2,.25),batt:()=>gmk(0x4ac05a,.1,.25,.1),kit:()=>gmk(0x7fffe9,.35,.2,.25)};
 const LB={pipe:"pick up pipe",band:"take bandage",scrap:"pick up scrap",batt:"pick up battery",kit:"take treatment kit"};
-function addItems(a){a.forEach(i=>{const m=IM[i[0]]();m.position.set(i[1],.4,i[2]);S.add(m);items.push({k:i[0],x:i[1],z:i[2],m,label:LB[i[0]]})})}
-function spawnS(x,z,leader){const m=human(0xc39a7c,leader?0x7a1f1f:0x5a4a2a,false);m.position.set(x,0,z);if(leader)m.scale.setScalar(1.1);S.add(m);const o={m,hp:3,s:"idle",t:1,hit:0,ph:0,wx:0,wz:0,cd:0,dead:0,v:2.3,surv:true};Z.push(o);return o}
-function spawnRun(x,z){const o=spawnW(x,z);o.hp=2;o.v=3.4;o.s="chase";return o}
+function addItems(a){a.forEach(i=>{const m=IM[i[0]]();m.position.set(i[1],i[3]||.4,i[2]);S.add(m);items.push({k:i[0],x:i[1],z:i[2],m,label:LB[i[0]],y0:i[3]})})}
+function spawnS(x,z,leader){const m=human(0xc39a7c,leader?0x7a1f1f:0x5a4a2a,false);m.position.set(x,0,z);if(leader)m.scale.setScalar(1.1);S.add(m);const o={m,hp:2,s:"idle",t:1,hit:0,ph:0,wx:0,wz:0,cd:0,dead:0,v:1.8,surv:true};Z.push(o);return o}
+function spawnRun(x,z){const o=spawnW(x,z);o.hp=2;o.v=2.3;o.s="chase";return o}
 const alive=()=>Z.filter(z=>!z.dead).length;
 const ceilLights=(arr,col)=>arr.forEach(a=>{const l=new THREE.PointLight(a[1]||col,a[2]||1,a[3]||14);l.position.set(a[0],2.9,0);S.add(l);lights.push({l,b:a[2]||1,p:Math.random()*9})});
 
@@ -376,7 +379,7 @@ function build4(){colliders=col4;const before=new Set(S.children);
  L4set=S.children.filter(o=>!before.has(o));colliders=col1}
 function reset4(){common();P=newP(2,0);FP=FP0;drained=false;ambush=false;devBit=false;devTreated=false;lockerDone=false;G.bitten=false;G.left=false;water.position.y=.35;devM.position.set(66,0,1.8);
  [[14,2],[20,-2],[28,3],[36,-1],[44,2],[52,-2],[22,-3.5],[40,3.5]].forEach(p=>spawnW(p[0],p[1]));
- addItems([["pipe",3,-3.5],["scrap",5,3.5],["batt",6,-3.5],["band",9,3.5],["band",64,-3.5],["band",68,3.5],["pipe",65,3.5],["scrap",70,-3.5],["batt",71,-3.5]]);
+ addItems([["pipe",3,-3.5],["pipe",32.5,2.5,.85],["pipe",47.5,-1.5,.85],["pipe",69,-1.5],["scrap",5,3.5],["batt",6,-3.5],["band",9,3.5],["band",64,-3.5],["band",68,3.5],["pipe",65,3.5],["scrap",70,-3.5],["batt",71,-3.5]]);
  say("The tunnel is flooded: wading is slow and drains stamina. Use the floating platforms and find the pump panel.")}
 function tick4(dt){if(drained&&water.position.y>-.6)water.position.y-=dt*.3;
  if(!ambush&&P.x>66){ambush=true;[[76,-2],[78,2],[80,-1],[74,3]].forEach((p,i)=>{const o=spawnS(p[0],p[1],i===0);o.s="chase"});say("Rourke: 'Hand over the case.' Survivors attack!")}
@@ -405,7 +408,7 @@ function build5(){colliders=col5;const before=new Set(S.children);
  ceilLights([[33,0xcfe8dc,1],[46,0xffd9a0,1.1],[58,0xffd9a0,1.1],[66,0xffd9a0,1]]);S.add(new THREE.AmbientLight(0x2a3846,1));
  L5set=S.children.filter(o=>!before.has(o));colliders=col1}
 function reset5(){common();P=newP(2,0);G.left=false;wave=0;waveWait=2;kitGot=false;devTreated=false;valveSeq=0;valveT=0;gateDone=false;compC=false;d5Open=false;infT=G.bitten?300:0;vw.forEach(v=>v.material.color.setHex(0xc9a64b));
- addItems([["pipe",3,-6],["pipe",20,6],["band",8,6],["band",12,-6],["band",18,6],["scrap",10,0],["batt",15,3],["kit",34,2.5],["band",36,-2.5]]);
+ addItems([["pipe",3,-6],["pipe",20,6],["pipe",31,-2.8],["pipe",46,4.2],["pipe",62,-4],["band",8,6],["band",12,-6],["band",18,6],["scrap",10,0],["batt",15,3],["kit",34,2.5],["band",36,-2.5]]);
  say("Hydro Dam. Hold the yard against three waves, then reach the generator."+(G.bitten?" Dev's infection is spreading: find the treatment kit.":""))}
 function tick5(dt){
  if(wave<3&&P.x>5&&alive()===0){waveWait-=dt;if(waveWait<=0){wave++;waveWait=4;const w=[[6,0],[5,3],[6,4]][wave-1];for(let i=0;i<w[0];i++){const o=spawnW(4+Math.random()*20,(Math.random()>.5?1:-1)*6.5);o.s="chase"}for(let i=0;i<w[1];i++)spawnRun(4+Math.random()*20,(Math.random()>.5?1:-1)*6.5);say("Wave "+wave+" of 3. Hold position.")}}
@@ -424,9 +427,9 @@ function archAI(z,dt){if(!z.on){if(P.x>32){z.on=true;say("The Architect: 'You ar
  const m=z.m,dx=P.x-m.position.x,dz=P.z-m.position.z,d=Math.hypot(dx,dz)||1,ph=z.hp>12?1:z.hp>6?2:3;
  if(ph!==z.ph0){if(z.ph0)say(ph===2?"His veins glow. He calls the infected!":"The Architect tears through the room!");z.ph0=ph}
  z.t-=dt;z.cd-=dt;z.ex=Math.max(0,(z.ex||0)-dt);m.rotation.y=Math.atan2(dx,dz);
- z.sumT=(z.sumT===undefined?4:z.sumT)-dt;if(ph>=2&&z.sumT<=0){z.sumT=ph===3?8:12;spawnW(m.position.x+2,m.position.z+2);spawnW(m.position.x-2,m.position.z-2)}
+ z.sumT=(z.sumT===undefined?4:z.sumT)-dt;if(ph>=2&&z.sumT<=0){z.sumT=ph===3?12:16;spawnW(m.position.x+2,m.position.z+2);spawnW(m.position.x-2,m.position.z-2)}
  if(z.s==="ground"){z.mat.emissive.setHex(0x103a70);if(z.t<=0){z.s="walk";z.t=ph===3?2.5:4;z.mat.emissive.setHex(0x300050)}}
- else{if(d>2.4)mv(m.position,dx/d*1.8*dt,dz/d*1.8*dt,.6);else if(z.cd<=0){z.cd=1.2;hurt(16)}
+ else{if(d>2.4)mv(m.position,dx/d*1.4*dt,dz/d*1.4*dt,.6);else if(z.cd<=0){z.cd=1.4;hurt(11)}
   if(z.t<=0){const a=Math.random()*6.28,r=4+Math.random()*3,nx=P.x+Math.cos(a)*r,nz=P.z+Math.sin(a)*r;if(!solid(nx,nz,.7)){blood(m.position.x,1.2,m.position.z);m.position.x=nx;m.position.z=nz;blood(nx,1.2,nz)}z.s="ground";z.t=1.6}}
  m.position.y=0}
 function build6(){colliders=col6;const before=new Set(S.children);
@@ -443,7 +446,7 @@ function build6(){colliders=col6;const before=new Set(S.children);
  L6set=S.children.filter(o=>!before.has(o));colliders=col1}
 function reset6(){common();P=newP(2,0);formulaDone=false;synthDone=false;bDone=false;
  [[8,2],[12,-2],[16,2],[20,-2],[24,2],[26,-2]].forEach(p=>spawnW(p[0],p[1]));spawnRun(14,0);spawnRun(22,0);Z.forEach(z=>{if(z.v)z.s="idle"});spawnArch();
- addItems([["pipe",3,-3],["band",7,3],["scrap",10,3],["batt",14,-3],["band",18,-3],["band",26,3],["pipe",34,-7],["pipe",34,7],["band",38,0],["band",44,7],["scrap",48,-7],["batt",52,7]]);
+ addItems([["pipe",3,-3],["pipe",22,3.2],["pipe",58,-7],["pipe",70,-6],["band",7,3],["scrap",10,3],["batt",14,-3],["band",18,-3],["band",26,3],["pipe",34,-7],["pipe",34,7],["band",38,0],["band",44,7],["scrap",48,-7],["batt",52,7]]);
  say("The Northern Research Lab. Reach the terminal in the corridor and decrypt the formula.")}
 function tick6(dt){if(boss&&boss.dead&&!bDone){bDone=true;openD(door6b);say("The Architect falls. The synthesis room is open.")}}
 function inter6(){
@@ -498,3 +501,4 @@ resize();
 })();
 </script>
 </body></html>
+
