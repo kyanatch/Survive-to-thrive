@@ -12,7 +12,7 @@ docs/                 <- the website (this is what GitHub Pages publishes)
   config.js           <- the ONLY file you edit (your Supabase URL + anon key)
   index.html, auth.html, dashboard.html, create.html, created.html,
   play.html, admin.html, how-to-play.html, common.js
-  game.html           <- your game, byte-for-byte unchanged
+  game.html           <- your game (gameplay fixes applied, see GAME-FIXES.md)
   scenes.js, style.css<- byte-for-byte unchanged
 supabase/
   schema.sql          <- run once: tables, security rules (RLS), functions
@@ -94,7 +94,7 @@ Row Level Security is on for all four tables, and every database function has it
 
 ## What is the same
 
-Design, animations, all six levels (`game.html` is byte-for-byte your original), the vintage envelopes, character dress-up, the four built-in endings plus "Describe your own", the 25-games-per-account limit, the 25-second minimum per level, level order enforcement, saved progress, edit/reset/delete, the admin panel, forgot-password.
+Design, animations, all six levels (`game.html` keeps the same levels and story; see `GAME-FIXES.md` for the balance fixes), the vintage envelopes, character dress-up, the four built-in endings plus "Describe your own", the 25-games-per-account limit, the 25-second minimum per level, level order enforcement, saved progress, edit/reset/delete, the admin panel, forgot-password.
 
 ## What is different (please read)
 
@@ -117,3 +117,4 @@ Design, animations, all six levels (`game.html` is byte-for-byte your original),
 ## Game characters and endings (unchanged feature notes)
 
 The sender dresses both characters (skin tone, hair, outfit, colours, glasses, beard). They appear in the 3D game as the companion and the player's hands, and in the ending holding hands. The ending is one of four scenes or "Describe your own": type a description and the site builds the scene (place, time of day, weather, extras like stars, snow, lanterns, campfire, fireworks).
+
