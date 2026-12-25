@@ -117,7 +117,7 @@ const API = {
     if (!rn) throw new Error("Please enter the receiver's name (up to 40 characters).");
     if (!G.includes(b.senderGender) || !G.includes(b.receiverGender)) throw new Error('Please choose both genders.');
     if (!Array.isArray(b.letters) || b.letters.length !== 6) throw new Error('Exactly six letters are required.');
-    const letters = b.letters.map((t, i) => { const v = text(t, 1, 3000); if (!v) throw new Error(`Letter ${i + 1} must be between 1 and 3000 characters.`); return v; });
+    const letters = b.letters.map((t, i) => { const v = text(t, 1, 5500); if (!v) throw new Error(`Letter ${i + 1} must be between 1 and 5500 characters.`); return v; });
     const es = ['beach', 'island', 'countryside', 'mountain', 'custom'].includes(b.endingScene) ? b.endingScene : 'beach';
     const em = b.endingMessage == null ? '' : String(b.endingMessage).trim();
     if (em.length > 140) throw new Error('The closing message can be up to 140 characters.');
@@ -172,3 +172,4 @@ async function buildNav(active) {
   return user;
 }
 async function requireLogin(active) { const u = await buildNav(active); if (!u) { location.href = 'auth.html?next=' + encodeURIComponent(currentPage()); return null; } return u; }
+
