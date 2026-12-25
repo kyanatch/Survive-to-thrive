@@ -21,7 +21,7 @@
 <section id="step3" class="card" hidden><p style="color:var(--dim)">Write six different messages. Your friend unlocks each one after finishing the matching level, and can't see the next one early.</p><div id="letters"></div>
 <p class="err" id="e3" role="alert"></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="b3" type="button">Back</button><button class="btn gold" id="create" type="button">CREATE YOUR GAME</button></div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="common.js"></script><script src="scenes.js"></script><script>
-const MAX=3000,D=window.drawScene,SK=D.SKIN,HC=D.HAIRC,OC=D.OUTC;
+const MAX=5500,D=window.drawScene,SK=D.SKIN,HC=D.HAIRC,OC=D.OUTC;
 const ph=['Tell them why you made this. What do you want them to feel as they start?','Something you admire about them, or a memory from early on.','A time they made you laugh, or a moment you were proud of them.','Something you never said out loud. How they helped you through a hard time.','What you hope for them this year and beyond.','Your final birthday message. Say everything you saved for last.'];
 const edit=new URLSearchParams(location.search).get('edit');let me=null;
 ['sg','rg'].forEach(id=>{$(id).innerHTML='<option value="">Select...</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option><option value="unspecified">Prefer not to specify</option>'});
@@ -73,4 +73,5 @@ $('create').onclick=async()=>{$('e3').textContent='';for(let i=0;i<6;i++)if(!L[i
  try{const body={senderName:$('sn').value,senderGender:$('sg').value,receiverName:$('rn').value,receiverGender:$('rg').value,letters:L.map(x=>x.value),endingScene:scene,endingMessage:$('em').value,endingDescription:scene==='custom'?$('edesc').value:'',senderLook:looks.s,receiverLook:looks.r};
   const r=edit?await API.updateGame(edit,body):await API.createGame(body);location.href='created.html?id='+encodeURIComponent(r.id)+(edit?'&edited=1':'')}
  catch(e){$('e3').textContent=e.message;b.disabled=false;b.textContent=t}};
+</script></body></html>
 </script></body></html>
