@@ -61,7 +61,7 @@ create index if not exists games_user_idx on public.games(user_id);
 create table if not exists public.letters (
   game_id      text     not null references public.games(id) on delete cascade,
   level        smallint not null check (level between 1 and 6),
-  content      text     not null check (char_length(content) between 1 and 3000),
+  content      text     not null check (char_length(content) between 1 and 5500),
   unlocked_at  timestamptz,
   primary key (game_id, level)
 );
@@ -169,8 +169,8 @@ begin
   if jsonb_typeof(p -> 'letters') is distinct from 'array' or jsonb_array_length(p -> 'letters') <> 6 then
     raise exception 'Exactly six letters are required.'; end if;
   for i in 0..5 loop
-    if jsonb_typeof(p -> 'letters' -> i) is distinct from 'string' or char_length(public._trim(p -> 'letters' ->> i)) not between 1 and 3000 then
-      raise exception 'Letter % must be between 1 and 3000 characters.', i + 1; end if;
+    if jsonb_typeof(p -> 'letters' -> i) is distinct from 'string' or char_length(public._trim(p -> 'letters' ->> i)) not between 1 and 5500 then
+      raise exception 'Letter % must be between 1 and 5500 characters.', i + 1; end if;
   end loop;
   sc := coalesce(p ->> 'endingScene', 'beach');
   em := public._trim(case when jsonb_typeof(p -> 'endingMessage') = 'string' then p ->> 'endingMessage' else '' end);
@@ -419,3 +419,4 @@ grant execute on function public.admin_stats(), public.admin_users(), public.adm
 -- DONE. Next: register on your site, then make yourself admin with:
 --   update public.profiles set role = 'admin' where email = 'you@example.com';
 -- ---------------------------------------------------------------------
+
